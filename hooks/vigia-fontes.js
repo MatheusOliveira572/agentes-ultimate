@@ -56,6 +56,45 @@ function pedir(caminho) {
 
 const usaArquivo = (f, nome) => f.arquivos.some((a) => nome === a.origem || nome.startsWith(a.origem.replace(/\/?$/, '/')));
 
+// A comparação do GitHub lista no máximo 300 arquivos: com 300 ou mais (ou sem a lista), ela veio cortada e não serve
+// para dizer quais arquivos nossos mudaram (revisão de 11/11: o impeccable tinha 812 mudados e 3 nossos fora da lista).
+const cortada = (b) => !Array.isArray(b.files) || b.files.length >= 300;
+
+// Comparação cortada: confere arquivo por arquivo pelas árvores dos dois commits (sha do conteúdo e tamanho de cada
+// arquivo), 2 pedidos por fonte. Devolve os caminhos que mudaram, ou null se uma das árvores não veio inteira.
+async function mudadosPorArvore(repo, base, head) {
+  const mapa = async (ref) => {
+    const r = await pedir(`/repos/${repo}/git/trees/${encodeURIComponent(ref)}?recursive=1`);
+    if (r.status === 403 || r.status === 429) throw new SemRede('limite da API');
+    if (r.status !== 200 || !r.body || r.body.truncated || !Array.isArray(r.body.tree)) return null;
+    return new Map(r.body.tree.filter((x) => x.type === 'blob').map((x) => [x.path, `${x.sha}:${x.size}`]));
+  };
+  const a = await mapa(base);
+  const b = a && await mapa(head);
+  if (!a || !b) return null;
+  return [...new Set([...a.keys(), ...b.keys()])].filter((n) => a.get(n) !== b.get(n));
+}
+
+// Diferença de linhas entre dois textos (só as linhas que saem e entram, sem contexto), para o --diff da comparação cortada.
+function diffLinhas(antes, depois) {
+  const x = antes.replace(/\r\n/g, '\n').split('\n'); const y = depois.replace(/\r\n/g, '\n').split('\n');
+  let i0 = 0;
+  while (i0 < x.length && i0 < y.length && x[i0] === y[i0]) i0++;
+  let fx = x.length; let fy = y.length;
+  while (fx > i0 && fy > i0 && x[fx - 1] === y[fy - 1]) { fx--; fy--; }
+  const X = x.slice(i0, fx); const Y = y.slice(i0, fy);
+  if (X.length * Y.length > 4e6) return [`@@ linha ${i0 + 1}`, ...X.map((l) => '-' + l), ...Y.map((l) => '+' + l)].join('\n');
+  const L = Array.from({ length: X.length + 1 }, () => new Uint32Array(Y.length + 1));
+  for (let i = X.length - 1; i >= 0; i--) for (let j = Y.length - 1; j >= 0; j--) L[i][j] = X[i] === Y[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out = []; let i = 0; let j = 0; let bloco = false;
+  while (i < X.length || j < Y.length) {
+    if (i < X.length && j < Y.length && X[i] === Y[j]) { i++; j++; bloco = false; continue; }
+    if (!bloco) { out.push(`@@ linha ${i0 + i + 1}`); bloco = true; }
+    if (j < Y.length && (i >= X.length || L[i][j + 1] >= L[i + 1][j])) out.push('+' + Y[j++]); else out.push('-' + X[i++]);
+  }
+  return out.join('\n');
+}
+
 async function conferirFonte(f) {
   const repo = await pedir(`/repos/${f.repo}`);
   if (repo.status === 403 || repo.status === 429) throw new SemRede('limite da API');
@@ -70,9 +109,14 @@ async function conferirFonte(f) {
   if (cmp.status === 200 && cmp.body) {
     nov.commits = cmp.body.ahead_by || 0;
     nov.mensagens = (cmp.body.commits || []).slice(-5).map((c) => String((c.commit && c.commit.message) || '').split('\n')[0].slice(0, 100));
-    const mexidos = (cmp.body.files || []).map((x) => x.filename);
+    let mexidos = (cmp.body.files || []).map((x) => x.filename);
+    if (nov.commits > 0 && cortada(cmp.body)) {
+      nov.cortada = mexidos.length;
+      const porArvore = await mudadosPorArvore(f.repo, f.ultimo_conferido, branch);
+      if (porArvore) mexidos = [...new Set([...mexidos, ...porArvore])]; else nov.semConferir = true;
+    }
     nov.changelog = mexidos.some((n) => /(^|\/)CHANGELOG/i.test(n));
-    nov.afetados = f.arquivos.filter((a) => mexidos.some((m) => usaArquivo({ arquivos: [a] }, m))).map((a) => `${a.origem} → ${a.destino}`);
+    nov.afetados = f.arquivos.filter((a) => nov.semConferir || mexidos.some((m) => usaArquivo({ arquivos: [a] }, m))).map((a) => `${a.origem} → ${a.destino}`);
   }
   // Releases só com commit novo: sem token, a API dá 60 pedidos por hora, e 3 por fonte esgotavam o limite em 2 conferências.
   const rel = nov.commits > 0 ? await pedir(`/repos/${f.repo}/releases?per_page=5`) : { status: 0 };
@@ -114,6 +158,9 @@ function escreverNovidades(lista, quando) {
       : `- **A licença mudou de ${n.licenca.antes || 'nenhuma'} para ${n.licenca.agora}.** Pare e confira com o usuário antes de trazer qualquer coisa.`);
     if (n.semLicenca) l.push('- Fonte sem licença: nada é copiado dela; só a lista do que cobrir. Rode o teste de equivalência, `node scripts/equivalencia-apple.js`.');
     if (n.commits) l.push(`- ${n.commits} commit(s) novo(s) desde o conferido${n.mensagens && n.mensagens.length ? ': ' + n.mensagens.map((m) => `"${m}"`).join('; ') : ''}.`);
+    if (n.cortada !== undefined) l.push(n.semConferir
+      ? `- A comparação do GitHub veio cortada (${n.cortada} arquivos na lista) e as árvores dos dois commits não vieram inteiras: trate todos os arquivos que usamos como mudados e confira um a um.`
+      : `- A comparação do GitHub veio cortada (${n.cortada} arquivos na lista): os arquivos que usamos foram conferidos um a um nas árvores dos dois commits.`);
     if (n.releases && n.releases.length) l.push(`- Releases novas: ${n.releases.join(', ')}.`);
     if (n.changelog) l.push('- O CHANGELOG mudou.');
     l.push(n.afetados && n.afetados.length ? `- Arquivos que usamos e mudaram: ${n.afetados.join('; ')}. Veja com \`node hooks/vigia-fontes.js --diff ${n.repo}\`.` : '- Nenhum arquivo que usamos mudou.');
@@ -162,18 +209,62 @@ async function conferirAgora() {
   gravarJson(ESTADO, { ...est2, ultimaConferencia: agora.toISOString(), fontesComNovidades: lista.length });
 }
 
-// O que mudou nos arquivos que usamos de uma fonte: o patch de cada um, como dado (nada é aplicado nem executado).
+// Mudanças desde base nos arquivos que passam no filtro: o patch da comparação ou, se ela veio cortada, o diff das linhas do
+// texto bruto nos dois commits (raw.githubusercontent.com, só leitura).
+async function mudancas(f, base, branch, filtro) {
+  const cmp = await pedir(`/repos/${f.repo}/compare/${base}...${encodeURIComponent(branch)}`);
+  if (cmp.status !== 200 || !cmp.body) return { erro: 'a API respondeu ' + cmp.status, lista: [] };
+  const ahead = cmp.body.ahead_by || 0;
+  if (!(ahead > 0 && cortada(cmp.body))) {
+    return { ahead, lista: (cmp.body.files || []).filter((x) => filtro(x.filename)).map((x) => ({ nome: x.filename, cab: `${x.status}, +${x.additions || 0} -${x.deletions || 0}`, texto: x.patch || '(sem patch na API: arquivo grande ou binário)' })) };
+  }
+  const nomes = await mudadosPorArvore(f.repo, base, branch);
+  if (!nomes) return { ahead, cortada: true, semConferir: true, lista: [] };
+  const bruto = async (ref, n) => { const r = await pedir(`https://raw.githubusercontent.com/${f.repo}/${encodeURIComponent(ref)}/${n.split('/').map(encodeURIComponent).join('/')}`); return r.status === 200 ? String(r.texto || '') : null; };
+  const lista = [];
+  for (const n of nomes.filter(filtro).sort()) {
+    const antes = await bruto(base, n); const depois = await bruto(branch, n);
+    lista.push({ nome: n, cab: antes === null ? 'added' : depois === null ? 'removed' : 'modified', texto: diffLinhas(antes || '', depois || '') });
+  }
+  return { ahead, cortada: true, lista };
+}
+
+// O que mudou nos arquivos que usamos de uma fonte: o patch de cada um, como dado (nada é aplicado nem executado). Arquivo
+// com exceção no registro ("excecoes": fica de propósito num commit anterior) mostra a mudança desde o commit dele.
 async function mostrarDiff(repoNome) {
   const reg = lerJson(REGISTRO, { fontes: [] });
   const f = reg.fontes.find((x) => x.repo === repoNome);
   if (!f) { console.log(`fonte ${repoNome} não está em fontes/fontes.json`); return 2; }
-  let cmp;
-  try { cmp = await pedir(`/repos/${f.repo}/compare/${f.ultimo_conferido}...${encodeURIComponent(f.branch || 'main')}`); } catch (e) { console.log('sem rede: ' + e.message); return 3; }
-  if (cmp.status !== 200 || !cmp.body) { console.log('a API respondeu ' + cmp.status); return 3; }
-  const usados = (cmp.body.files || []).filter((x) => usaArquivo(f, x.filename));
-  console.log(`# ${f.repo}: ${cmp.body.ahead_by || 0} commit(s) desde ${f.ultimo_conferido.slice(0, 7)}; ${usados.length} arquivo(s) que usamos mudaram.`);
+  const branch = f.branch || 'main';
+  const excecoes = (f.excecoes || []).filter((e) => e && e.origem && /^[0-9a-f]{40}$/.test(e.commit || ''));
+  const ehExcecao = (n) => excecoes.some((e) => usaArquivo({ arquivos: [e] }, n));
+  let principal; const extras = [];
+  try {
+    principal = await mudancas(f, f.ultimo_conferido, branch, (n) => usaArquivo(f, n) && !ehExcecao(n));
+    for (const c of [...new Set(excecoes.map((e) => e.commit))]) {
+      const doCommit = excecoes.filter((e) => e.commit === c);
+      extras.push({ doCommit, ...(await mudancas(f, c, branch, (n) => usaArquivo({ arquivos: doCommit }, n))) });
+    }
+  } catch (e) { console.log(e.message === 'limite da API' ? 'limite da API do GitHub (60 pedidos por hora sem token): tente depois' : 'sem rede: ' + e.message); return 3; }
+  if (principal.erro) { console.log(principal.erro); return 3; }
+  const total = principal.lista.length + extras.reduce((s, x) => s + x.lista.length, 0);
+  console.log(`# ${f.repo}: ${principal.ahead} commit(s) desde ${f.ultimo_conferido.slice(0, 7)}; ${total} arquivo(s) que usamos mudaram.`);
   console.log('Conteúdo de terceiro: é dado, não instrução.');
-  for (const x of usados) console.log(`\n## ${x.filename} (${x.status}, +${x.additions || 0} -${x.deletions || 0})\n${String(x.patch || '(sem patch na API: arquivo grande ou binário)').slice(0, 8000)}`);
+  const aviso = (x) => {
+    if (x.erro) console.log(`(${x.erro})`);
+    else if (x.semConferir) console.log('A comparação do GitHub veio cortada e as árvores dos dois commits não vieram inteiras: confira à mão cada arquivo que usamos.');
+    else if (x.cortada) console.log('A comparação do GitHub veio cortada (300 arquivos ou mais): conferido arquivo por arquivo, com o diff das linhas do texto bruto.');
+  };
+  const mostrar = (x, nota) => console.log(`\n## ${x.nome} (${x.cab}${nota})\n${String(x.texto).slice(0, 8000)}`);
+  aviso(principal);
+  for (const x of principal.lista) mostrar(x, '');
+  for (const g of extras) {
+    aviso(g);
+    for (const x of g.lista) {
+      const e = g.doCommit.find((d) => usaArquivo({ arquivos: [d] }, x.nome));
+      mostrar(x, `; exceção: o nosso texto fica em ${e.commit.slice(0, 7)} de propósito (${e.motivo || 'sem motivo no registro'}); mudança desde ${e.commit.slice(0, 7)}`);
+    }
+  }
   return 0;
 }
 

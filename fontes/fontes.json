@@ -305,6 +305,13 @@
       "ultimo_conferido": "01119158f8f50027591cbae73f37cf0a2fea644d",
       "conferido_em": "2026-11-11",
       "vigiar": true,
+      "excecoes": [
+        {
+          "origem": "strix/skills/vulnerabilities/nosql_injection.md",
+          "commit": "6b7ae2ebe4d47037a927aade23265ff4e4f27e84",
+          "motivo": "opção A de 11/11: nosql-injection-1 e -2 continuam no texto de 6b7ae2e; as 2 linhas da query_language_injection do 0111915 ficaram de fora (mandam carregar uma skill que não temos; opção B pendente)"
+        }
+      ],
       "arquivos": [
         {
           "origem": "strix/skills/custom/api_spec_testing.md",
@@ -658,8 +665,8 @@
       "branch": "main",
       "pasta": "pbakaus-impeccable",
       "commit_usado": "e89e3ada3e875a89ac2c5d33d11e65ebef6fe285",
-      "ultimo_conferido": "b4bff1626c344067788c2679f048a20057c7cc5a",
-      "conferido_em": "2026-11-11",
+      "ultimo_conferido": "24aa2547f1d80e8d0edd767d9b76bc0bb65a3b6b",
+      "conferido_em": "2026-11-02",
       "vigiar": true,
       "arquivos": [
         {

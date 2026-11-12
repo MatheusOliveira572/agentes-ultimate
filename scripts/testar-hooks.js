@@ -1115,6 +1115,9 @@ caso('0.8.0 D-i checklist S-13 e roteiro B3 (restaurar o backup)', /S-13 ·[^\n]
 // ==== 0.8.0 lote sites-premium (casos em scripts/testar-sites.js) ====
 try { require('./testar-sites.js')({ caso, tmp, RAIZ, rot, ctx }); } catch (e) { caso('0.8.0 sites: scripts/testar-sites.js carrega e roda', false, e.message); }
 
+// ==== vigia com comparação cortada, exceção por arquivo e commit do crédito (revisão das fontes de 11/11; scripts/testar-vigia.js) ====
+try { require('./testar-vigia.js')({ caso, tmp, RAIZ, validarCopia }); } catch (e) { caso('vigia: scripts/testar-vigia.js carrega e roda', false, e.message); }
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(falhas ? `${falhas} caso(s) falharam` : 'todos os casos passaram');
 process.exit(falhas ? 1 : 0);
