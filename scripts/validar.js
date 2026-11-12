@@ -237,8 +237,21 @@ function spawnLinks(lista, sim) {
       if (!/^[\w.-]+\/[\w.-]+$/.test(f.repo || '')) erros.push(`fontes/fontes.json: fonte sem "repo" dono/nome`);
       for (const c of ['commit_usado', 'ultimo_conferido']) if (!/^[0-9a-f]{40}$/.test(f[c] || '')) erros.push(`fontes/fontes.json: ${f.repo} sem "${c}" (40 hex)`);
       if (!('licenca' in f) || !f.branch) erros.push(`fontes/fontes.json: ${f.repo} sem "licenca" ou "branch"`);
+      for (const c of f.commits_anteriores || []) if (!/^[0-9a-f]{40}$/.test(c)) erros.push(`fontes/fontes.json: ${f.repo} com commit em "commits_anteriores" fora de 40 hex`);
+      for (const e of f.excecoes || []) if (!e.origem || !/^[0-9a-f]{40}$/.test(e.commit || '') || !e.motivo) erros.push(`fontes/fontes.json: ${f.repo} com exceção sem "origem", "commit" (40 hex) ou "motivo"`);
     }
     for (const repo of Object.keys(usosF)) if (!porRepo.has(repo)) erros.push(`linha de crédito cita ${repo}, que não está em fontes/fontes.json (fonte nova entra no registro antes)`);
+    // O commit da linha de crédito é o commit_usado, um commit anterior com o texto conferido ("commits_anteriores") ou o da
+    // exceção daquele arquivo ("excecoes"): commit inventado ou trocado é erro, sem rede (revisão de 11/11, b-3).
+    for (const [repo, lista] of Object.entries(usosF)) {
+      const f = porRepo.get(repo);
+      if (!f) continue;
+      const exc = (o) => (f.excecoes || []).filter((e) => e.origem === o).map((e) => e.commit || '');
+      for (const u of lista) {
+        const aceitos = exc(u.origem).length ? exc(u.origem) : [f.commit_usado || '', ...(f.commits_anteriores || [])];
+        if (!aceitos.some((c) => c.startsWith(u.commit))) erros.push(`${u.destino}: crédito de ${repo} @${u.commit}, que não é ${exc(u.origem).length ? 'o commit da exceção do registro para ' + u.origem : 'o commit_usado do registro nem um de "commits_anteriores"'}`);
+      }
+    }
     for (const p of pastasTerceiros) if (!reg.fontes.some((f) => f.pasta === p)) erros.push(`terceiros/${p}/ não corresponde a nenhuma fonte de fontes/fontes.json`);
     let cred = '';
     try { cred = fs.readFileSync(path.join(RAIZ, 'CREDITOS.md'), 'utf8'); } catch (e) { /* sem CREDITOS */ }

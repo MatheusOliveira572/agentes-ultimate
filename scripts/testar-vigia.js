@@ -81,6 +81,20 @@ function testarVigia({ caso, tmp, RAIZ, validarCopia }) {
   caso('M-1 vigia --diff: arquivo com exceção no registro → mostra a mudança desde o commit da exceção, com o motivo, mesmo sem commit novo',
     r.code === 0 && /\+load query_language_injection/.test(r.out) && /exceção/.test(r.out) && /6b7ae2e/.test(r.out) && /ficaram de fora/.test(r.out) && !/NAO-MOSTRAR/.test(r.out) && (r.out.match(/## skills\/nosql_injection\.md/g) || []).length === 1, r.out.slice(0, 600));
 
+  // b-3: o commit da linha de crédito tem de ser o commit_usado (ou um commit anterior conferido, ou o de uma exceção do registro).
+  if (validarCopia) {
+    const alvo = 'conhecimento/seguranca/dependencias/source-aware-sast.md';
+    const txt = fs.existsSync(path.join(RAIZ, alvo)) ? fs.readFileSync(path.join(RAIZ, alvo), 'utf8') : '';
+    const inventado = txt.replace(/ @[0-9a-f]{7,40},/, ' @0111916,');
+    const v = validarCopia({ [alvo]: inventado });
+    caso('b-3 validar: linha de crédito com um commit inventado (@0111916) é erro', txt !== inventado && v.code === 1 && /source-aware-sast\.md: crédito de usestrix\/strix @0111916/.test(v.out), v.out.slice(-400));
+    // Arquivo com exceção no registro (nosql em 6b7ae2e) que passa a citar o commit novo sem tirar a exceção: erro.
+    const alvoN = 'conhecimento/seguranca/vulnerabilidades/nosql-injection-1.md';
+    const txtN = fs.existsSync(path.join(RAIZ, alvoN)) ? fs.readFileSync(path.join(RAIZ, alvoN), 'utf8') : '';
+    const trocadoN = txtN.replace(/ @6b7ae2e,/, ' @0111915,');
+    const vN = validarCopia({ [alvoN]: trocadoN });
+    caso('M-1 validar: arquivo com exceção no registro que cita outro commit (nosql @0111915) é erro', txtN !== trocadoN && vN.code === 1 && /nosql-injection-1\.md: crédito de usestrix\/strix @0111915, que não é o commit da exceção/.test(vN.out), vN.out.slice(-400));
+  }
 }
 
 module.exports = testarVigia;
