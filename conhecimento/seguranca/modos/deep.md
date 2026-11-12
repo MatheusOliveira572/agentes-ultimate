@@ -1,4 +1,4 @@
-<!-- Adaptado de usestrix/strix/strix/skills/scan_modes/deep.md @6b7ae2e, © 2025 OmniSecure Inc., Apache-2.0. Alterações: tirados o cabeçalho, o jinja e os comandos da ferramenta, mantido em inglês; alterado por agentes-ultimate. Licença em terceiros/usestrix-strix/. -->
+<!-- Adaptado de usestrix/strix/strix/skills/scan_modes/deep.md @0111915, © 2025 OmniSecure Inc., Apache-2.0. Alterações: tirados o cabeçalho, o jinja e os comandos da ferramenta, mantido em inglês, opengrep no lugar do semgrep, com o semgrep como alternativa e sem a pasta de regras do sandbox deles; alterado por agentes-ultimate. Licença em terceiros/usestrix-strix/. -->
 <!-- ref: tema=seg-modos-deep; palavras=auditoria profunda, varredura profunda, auditoria profunda no codigo; agentes=auditor-seguranca, engenheiro-software -->
 <!-- teste-ref: sim=audite o sistema quanto a auditoria profunda | o código pode ter varredura profunda, confira; nao=escreva o texto da campanha de natal -->
 # Deep Testing Mode
@@ -13,7 +13,7 @@ Thorough understanding before exploitation. Test every parameter, every endpoint
 
 **Whitebox (source available)**
 - Map every file, module, and code path in the repository
-- Start with broad source-aware triage (`semgrep`, `ast-grep`, `gitleaks`, `trufflehog`, `trivy fs`) and use outputs to drive deep review
+- Start with broad source-aware triage (`opengrep` or `semgrep`, `ast-grep`, `gitleaks`, `trufflehog`, `trivy fs`) and use outputs to drive deep review
 - Execute at least one structural AST pass (`sg` and/or Tree-sitter) per repository and store artifacts for reuse
 - Keep AST artifacts bounded and query-driven (target relevant paths/sinks first; avoid whole-repo generic function dumps)
 - Use syntax-aware parsing (Tree-sitter tooling) to improve symbol, route, and sink extraction quality

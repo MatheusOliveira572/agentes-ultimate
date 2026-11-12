@@ -5372,8 +5372,8 @@
       }
     },
     {
-      "arquivo": "conhecimento/seguranca/vulnerabilidades/semantic-confusion.md",
-      "tema": "seg-vulnerabilidades-semantic-confusion",
+      "arquivo": "conhecimento/seguranca/vulnerabilidades/semantic-confusion-1.md",
+      "tema": "seg-vulnerabilidades-semantic-confusion-1",
       "palavras": [
         "confusao semantica",
         "semantic confusion",
@@ -5390,6 +5390,27 @@
         ],
         "nao": [
           "escreva o texto da campanha de natal"
+        ]
+      }
+    },
+    {
+      "arquivo": "conhecimento/seguranca/vulnerabilidades/semantic-confusion-2.md",
+      "tema": "seg-vulnerabilidades-semantic-confusion-2",
+      "palavras": [
+        "confusao semantica parte 2",
+        "semantic confusion parte 2"
+      ],
+      "agentes": [
+        "auditor-seguranca",
+        "engenheiro-software"
+      ],
+      "teste": {
+        "sim": [
+          "leia confusao semantica parte 2 do guia",
+          "leia semantic confusion parte 2 do guia"
+        ],
+        "nao": [
+          "faça o fechamento do orçamento de viagens"
         ]
       }
     },

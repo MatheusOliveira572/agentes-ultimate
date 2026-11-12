@@ -1,4 +1,4 @@
-<!-- Adaptado de usestrix/strix/strix/skills/custom/source_aware_sast.md @6b7ae2e, © 2025 OmniSecure Inc., Apache-2.0. Alterações: tirados o cabeçalho, o jinja e os comandos da ferramenta, mantido em inglês; alterado por agentes-ultimate. Licença em terceiros/usestrix-strix/. -->
+<!-- Adaptado de usestrix/strix/strix/skills/custom/source_aware_sast.md @0111915, © 2025 OmniSecure Inc., Apache-2.0. Alterações: tirados o cabeçalho, o jinja e os comandos da ferramenta, mantido em inglês, opengrep no lugar do semgrep, com o semgrep como alternativa e sem a pasta de regras do sandbox deles; alterado por agentes-ultimate. Licença em terceiros/usestrix-strix/. -->
 <!-- ref: tema=seg-dependencias-source-aware-sast; palavras=sast, analise estatica de seguranca, sast no codigo; agentes=auditor-seguranca, engenheiro-software -->
 <!-- teste-ref: sim=audite o sistema quanto a sast | o código pode ter analise estatica de seguranca, confira; nao=faça o fechamento do orçamento de viagens -->
 # Source-Aware SAST Playbook
@@ -21,19 +21,21 @@ Run this baseline once per repository before deep narrowing:
 ART=/workspace/.source-aware
 mkdir -p "$ART"
 
-semgrep scan --config p/default --config p/golang --config p/secrets \
-  --metrics=off --json --output "$ART/semgrep.json" .
-# Build deterministic AST targets from semgrep scope (no hardcoded path guessing)
+# opengrep (or semgrep): <rules> = the local ruleset you have; see "Opengrep (or Semgrep) First Pass"
+opengrep scan --config <rules> --taint-intrafile \
+  --json --output "$ART/opengrep.json" .
+# or: semgrep scan --config p/default --config p/secrets --metrics=off --json --output "$ART/opengrep.json" .
+# Build deterministic AST targets from opengrep scope (no hardcoded path guessing)
 python3 - <<'PY'
 import json
 from pathlib import Path
 
 art = Path("/workspace/.source-aware")
-semgrep_json = art / "semgrep.json"
+opengrep_json = art / "opengrep.json"
 targets_file = art / "sg-targets.txt"
 
 try:
-    data = json.loads(semgrep_json.read_text(encoding="utf-8"))
+    data = json.loads(opengrep_json.read_text(encoding="utf-8"))
 except Exception:
     targets_file.write_text("", encoding="utf-8")
     raise
@@ -61,17 +63,22 @@ trivy fs --scanners vuln,misconfig --timeout 30m --offline-scan \
   --format json --output "$ART/trivy-fs.json" . || true
 ```
 
-## Semgrep First Pass
+## Opengrep (or Semgrep) First Pass
 
-Use Semgrep as the default static triage pass:
+Use Opengrep (the open fork of Semgrep) as the default static triage pass, or Semgrep when that is the one installed. `<rules>` is a local ruleset directory (one directory per language, plus secrets rules); write both outputs to the same file so the next steps read either:
 
 ```bash
-# Preferred deterministic profile set (works with --metrics=off)
-semgrep scan --config p/default --config p/golang --config p/secrets \
-  --metrics=off --json --output /workspace/.source-aware/semgrep.json .
+# Opengrep, full local ruleset
+opengrep scan --config <rules> --taint-intrafile \
+  --json --output /workspace/.source-aware/opengrep.json .
 
-# If you choose auto config, do not combine it with --metrics=off
-semgrep scan --config auto --json --output /workspace/.source-aware/semgrep-auto.json .
+# Semgrep, registry profile set (works with --metrics=off)
+semgrep scan --config p/default --config p/secrets \
+  --metrics=off --json --output /workspace/.source-aware/opengrep.json .
+
+# Narrow to the target stack when the full set is slow or noisy
+opengrep scan --config <rules>/python --config <rules>/secrets \
+  --taint-intrafile --json --output /workspace/.source-aware/opengrep-python.json .
 ```
 
 If diff scope is active, restrict to changed files first, then expand only when needed.

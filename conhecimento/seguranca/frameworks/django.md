@@ -1,4 +1,4 @@
-<!-- Adaptado de usestrix/strix/strix/skills/frameworks/django.md @6b7ae2e, © 2025 OmniSecure Inc., Apache-2.0. Alterações: tirados o cabeçalho, o jinja e os comandos da ferramenta, mantido em inglês; alterado por agentes-ultimate. Licença em terceiros/usestrix-strix/. -->
+<!-- Adaptado de usestrix/strix/strix/skills/frameworks/django.md @0111915, © 2025 OmniSecure Inc., Apache-2.0. Alterações: tirados o cabeçalho, o jinja e os comandos da ferramenta, mantido em inglês, opengrep no lugar do semgrep, com o semgrep como alternativa e sem a pasta de regras do sandbox deles; alterado por agentes-ultimate. Licença em terceiros/usestrix-strix/. -->
 <!-- ref: tema=seg-frameworks-django; palavras=seguranca django, app django, seguranca django no codigo; agentes=auditor-seguranca, engenheiro-software -->
 <!-- teste-ref: sim=audite o sistema quanto a seguranca django | o código pode ter app django, confira; nao=escreva o texto da campanha de natal -->
 # Django
@@ -203,10 +203,10 @@ Jinja2 backend without autoescape: `<valor>`, RCE gadgets if sandbox misconfigur
 
 ## Tooling
 
-Static analysis is the fastest way to reach the sinks above in white-box scope. The sandbox ships `python`/`pipx`, `semgrep`, `bandit`, `ast-grep`, and `ripgrep`.
+Static analysis is the fastest way to reach the sinks above in white-box scope. The sandbox ships `python`/`pipx`, `opengrep` (or `semgrep`), `bandit`, `ast-grep`, and `ripgrep`.
 
 - **bandit** (preinstalled) — Python security linter; flags `mark_safe`, `extra()`, `RawSQL`, `subprocess`, weak crypto, hardcoded secrets: `bandit -r . -ll`
-- **semgrep** (preinstalled) with the Django ruleset — higher-signal than bandit for framework-specific bugs (`.extra()`, `RawSQL`, `|safe`, `csrf_exempt`, `ALLOWED_HOSTS=['*']`): `semgrep --config p/django .`
+- **opengrep** (or **semgrep**) with Django rules — higher-signal than bandit for framework-specific bugs (`.extra()`, `RawSQL`, `|safe`, `csrf_exempt`, `ALLOWED_HOSTS=['*']`): `opengrep scan --config <django-rules> .` (a local Django ruleset) or `semgrep --config p/django .`
 - **pip-audit** (PyPA) — dependency CVE scanner for known-vuln Django/DRF/simplejwt versions: `pipx install pip-audit && pip-audit -r requirements.txt`
 - **ast-grep** (preinstalled) — quick structural grep for risky calls without a full SAST run: `ast-grep run -p 'mark_safe($X)' -l python`
 

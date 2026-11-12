@@ -7,8 +7,8 @@
       "branch": "main",
       "pasta": "emilkowalski-skills",
       "commit_usado": "f1090bec277140d02ed202440185ad9d02ac1490",
-      "ultimo_conferido": "f1090bec277140d02ed202440185ad9d02ac1490",
-      "conferido_em": "2026-11-02",
+      "ultimo_conferido": "4061b67b8d976a186aca118594f54b638c5f718a",
+      "conferido_em": "2026-11-11",
       "vigiar": true,
       "arquivos": [
         {
@@ -55,8 +55,8 @@
       "branch": "main",
       "pasta": "jakubkrehel-skills",
       "commit_usado": "592aedc44d7d5b3e29740984252902f3e5402a1c",
-      "ultimo_conferido": "60bf140e43c98b248e6594487384ec967e89d98a",
-      "conferido_em": "2026-11-02",
+      "ultimo_conferido": "8b254eb75dadf3615a6abce87aed28e1b6e4d77c",
+      "conferido_em": "2026-11-11",
       "vigiar": true,
       "arquivos": [
         {
@@ -274,9 +274,9 @@
       "licenca": "MIT",
       "branch": "master",
       "pasta": "upstash-context7",
-      "commit_usado": "7836c583918374fbecffacf866afb7594b919466",
-      "ultimo_conferido": "ceaf5f91f48949eaa6e4da5e66f3f59d1b44556d",
-      "conferido_em": "2026-11-02",
+      "commit_usado": "681554c5d3a688c67879d02d4f01d79ffd15df13",
+      "ultimo_conferido": "681554c5d3a688c67879d02d4f01d79ffd15df13",
+      "conferido_em": "2026-11-11",
       "vigiar": true,
       "arquivos": [
         {
@@ -301,9 +301,9 @@
       "licenca": "Apache-2.0",
       "branch": "main",
       "pasta": "usestrix-strix",
-      "commit_usado": "6b7ae2ebe4d47037a927aade23265ff4e4f27e84",
-      "ultimo_conferido": "6b7ae2ebe4d47037a927aade23265ff4e4f27e84",
-      "conferido_em": "2026-11-01",
+      "commit_usado": "01119158f8f50027591cbae73f37cf0a2fea644d",
+      "ultimo_conferido": "01119158f8f50027591cbae73f37cf0a2fea644d",
+      "conferido_em": "2026-11-11",
       "vigiar": true,
       "arquivos": [
         {
@@ -548,7 +548,11 @@
         },
         {
           "origem": "strix/skills/vulnerabilities/semantic_confusion.md",
-          "destino": "conhecimento/seguranca/vulnerabilidades/semantic-confusion.md"
+          "destino": "conhecimento/seguranca/vulnerabilidades/semantic-confusion-1.md"
+        },
+        {
+          "origem": "strix/skills/vulnerabilities/semantic_confusion.md",
+          "destino": "conhecimento/seguranca/vulnerabilidades/semantic-confusion-2.md"
         },
         {
           "origem": "strix/skills/vulnerabilities/sql_injection.md",
@@ -594,8 +598,8 @@
       "branch": "main",
       "pasta": "affaan-m-ECC",
       "commit_usado": "b38be6a7f6350964d59328b52f0624e1d1d552d1",
-      "ultimo_conferido": "b38be6a7f6350964d59328b52f0624e1d1d552d1",
-      "conferido_em": "2026-11-01",
+      "ultimo_conferido": "d2ef2680594f9a17526a6e1a2e18b3d242c5d17b",
+      "conferido_em": "2026-11-11",
       "vigiar": true,
       "arquivos": [
         {
@@ -654,8 +658,8 @@
       "branch": "main",
       "pasta": "pbakaus-impeccable",
       "commit_usado": "e89e3ada3e875a89ac2c5d33d11e65ebef6fe285",
-      "ultimo_conferido": "24aa2547f1d80e8d0edd767d9b76bc0bb65a3b6b",
-      "conferido_em": "2026-11-02",
+      "ultimo_conferido": "b4bff1626c344067788c2679f048a20057c7cc5a",
+      "conferido_em": "2026-11-11",
       "vigiar": true,
       "arquivos": [
         {

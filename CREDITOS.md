@@ -15,9 +15,9 @@ como dado: tiramos dele toda ordem que contrarie o protocolo do plugin.
 | emilkowalski/skills | f1090bec277140d02ed202440185ad9d02ac1490 | MIT, © 2026 Emil Kowalski | `terceiros/emilkowalski-skills/` | Cópia adaptada |
 | jakubkrehel/skills | 592aedc44d7d5b3e29740984252902f3e5402a1c | MIT, © 2026 Jakub Krehel | `terceiros/jakubkrehel-skills/` | Cópia adaptada |
 | addyosmani/agent-skills | 301b02b12bff98e4688e6984af6556802322bbde | MIT, © 2025 Addy Osmani | `terceiros/addyosmani-agent-skills/` | Cópia adaptada |
-| upstash/context7 | 7836c583918374fbecffacf866afb7594b919466 | MIT, © 2021 Upstash, Inc. (o serviço tem termos próprios) | `terceiros/upstash-context7/` | Cópia adaptada (só texto de método) |
+| upstash/context7 | 681554c5d3a688c67879d02d4f01d79ffd15df13 | MIT, © 2021 Upstash, Inc. (o serviço tem termos próprios) | `terceiros/upstash-context7/` | Cópia adaptada (só texto de método) |
 | serafimcloud/21st | b96d84dcf748d5e56f2f72f2bab9a4f7f33574cf | MIT, © 2024 21st.dev | `terceiros/serafimcloud-21st/` | Cópia adaptada (diretrizes de componente) |
-| usestrix/strix | 6b7ae2ebe4d47037a927aade23265ff4e4f27e84 | Apache-2.0, © 2025 OmniSecure Inc. | `terceiros/usestrix-strix/` | Cópia adaptada, alteração marcada em cada arquivo (Apache §4b) |
+| usestrix/strix | 01119158f8f50027591cbae73f37cf0a2fea644d | Apache-2.0, © 2025 OmniSecure Inc. | `terceiros/usestrix-strix/` | Cópia adaptada, alteração marcada em cada arquivo (Apache §4b) |
 | cloudflare/security-audit-skill | c1c8a8c1471069fb0e188eeaff69b8e8db6564a8 | MIT, © 2025-2026 Cloudflare, Inc. | `terceiros/cloudflare-security-audit-skill/` | Cópia adaptada (guias em `conhecimento/seguranca/`, validadores em `ferramentas/auditoria/`), alteração marcada em cada arquivo |
 | DietrichGebert/ponytail | 96608e078b2d5ea607c5c3b8b5a54d1c1fba6846 | MIT, © 2026 DietrichGebert | `terceiros/dietrichgebert-ponytail/` | Cópia adaptada só das regras, revisões e método de benchmark; **sem ganchos**, sem modo persistente, sem registro local nem webhook |
 | affaan-m/ECC | b38be6a7f6350964d59328b52f0624e1d1d552d1 | MIT, © 2026 Affaan Mustafa | `terceiros/affaan-m-ECC/` | Cópia adaptada, só do original (nunca da cópia WorldFlowAI/everything-claude-code, que não tem licença) |
