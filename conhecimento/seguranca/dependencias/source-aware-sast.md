@@ -24,7 +24,7 @@ mkdir -p "$ART"
 # opengrep (or semgrep): <rules> = the local ruleset you have; see "Opengrep (or Semgrep) First Pass"
 opengrep scan --config <rules> --taint-intrafile \
   --json --output "$ART/opengrep.json" .
-# or: semgrep scan --config p/default --config p/secrets --metrics=off --json --output "$ART/opengrep.json" .
+# or: semgrep scan --config p/default --config p/golang --config p/secrets --metrics=off --json --output "$ART/opengrep.json" .
 # Build deterministic AST targets from opengrep scope (no hardcoded path guessing)
 python3 - <<'PY'
 import json
@@ -73,7 +73,7 @@ opengrep scan --config <rules> --taint-intrafile \
   --json --output /workspace/.source-aware/opengrep.json .
 
 # Semgrep, registry profile set (works with --metrics=off)
-semgrep scan --config p/default --config p/secrets \
+semgrep scan --config p/default --config p/golang --config p/secrets \
   --metrics=off --json --output /workspace/.source-aware/opengrep.json .
 
 # Narrow to the target stack when the full set is slow or noisy
