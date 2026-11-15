@@ -1,5 +1,11 @@
 # Mudanças
 
+## Depois da 0.8.0 (sem versão ainda)
+- **Trava de commit: worktree fora da pasta da sessão conta como da sessão** (usuário, 15/11) quando é worktree de um
+  repositório da sessão, provado só lendo arquivos (`.git` → `<sessão>/.git/worktrees/<nome>` e a volta pelo `gitdir`),
+  sem rodar git na pasta. Cópia do `.git` sem a volta e worktree de outro repositório continuam perguntando.
+  4 casos novos em `scripts/testar-travas.js`; bateria: 755 casos, 0 falha.
+
 ## 0.8.0 · 2026-11-02
 Partes, na ordem em que foram feitas: A (regras dos checklists do autor), B (conteúdo dos 10 projetos lido sob demanda),
 o lote de sites, as rodadas da trava de segredo, o vigia das fontes, as provas de design, o padrão "impressiona", os mundos

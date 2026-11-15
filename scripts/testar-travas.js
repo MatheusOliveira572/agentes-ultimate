@@ -363,6 +363,19 @@ module.exports = function testarTravas({ caso, tmp, hook, RAIZ }) {
   const sk = fs.readFileSync(path.join(RAIZ, 'skills', 'checklist-lancamento', 'SKILL.md'), 'utf8');
   caso('0.8.0 b-3 checklist: o bloco S-web tem condição de perfil (só com login próprio ou entrada de fora), não entra sempre', /\*\*S-web\*\*[^|]*\|\s*resposta 3 = login próprio, ou 5 = sim\s*\|/.test(sk), 'condição do S-web mudou');
   caso('0.8.0 b-3 checklist: os roteiros abrem só o da área do item, quando for executar', /abra só o da área do item, quando for executar/.test(sk) && !/abra todos|leia todos os roteiros/i.test(sk), 'carga sob demanda mudou');
+  // ---- worktree fora da pasta da sessão (usuário, 15/11): conta como da sessão só com a ida e a volta provadas por arquivo ----
+  const { naSessao } = require(path.join(RAIZ, 'hooks', 'trava-comando.js'));
+  const sessaoWt = repo(); const wtFora = path.join(tmp, 'wt-fora-' + (++n));
+  git('git worktree add -q -b wt "' + wtFora + '"', sessaoWt);
+  caso('0.8.0 worktree: worktree fora da pasta, do repositório da sessão, conta como da sessão', naSessao(wtFora, sessaoWt), wtFora);
+  const wtTrava = trava('git -C "' + wtFora.split(path.sep).join('/') + '" commit -m x', sessaoWt);
+  caso('0.8.0 worktree: commit legível na worktree não pergunta "commit em outra pasta"', !/outra pasta/.test(wtTrava.out || ''), wtTrava.out);
+  const forjada = path.join(tmp, 'forjada-' + (++n)); fs.mkdirSync(forjada, { recursive: true });
+  fs.writeFileSync(path.join(forjada, '.git'), fs.readFileSync(path.join(wtFora, '.git'), 'utf8'));
+  caso('0.8.0 worktree: pasta que só copia o .git da worktree (sem a volta) não conta', !naSessao(forjada, sessaoWt), forjada);
+  const outroRepo = repo(); const wtOutro = path.join(tmp, 'wt-outro-' + (++n));
+  git('git worktree add -q -b wt "' + wtOutro + '"', outroRepo);
+  caso('0.8.0 worktree: worktree de repositório fora da sessão não conta', !naSessao(wtOutro, sessaoWt), wtOutro);
   // ---- b-4: a bateria roda com AGENTES_ULTIMATE_SEM_PASTA=1 no ambiente ----
   caso('0.8.0 b-4 bateria: tira AGENTES_ULTIMATE_SEM_PASTA do ambiente dos ganchos', !('AGENTES_ULTIMATE_SEM_PASTA' in process.env), 'variável herdada');
 };

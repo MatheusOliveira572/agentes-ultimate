@@ -116,9 +116,32 @@ function resolver(base, alvo) {
 }
 // Só a pasta da sessão e o que está dentro dela, inclusive outro repositório (worktree, projeto na pasta-mãe): é a pasta que o usuário
 // confiou ao abrir o Claude Code. Fora dela, nenhum git roda antes da permissão: a configuração de lá poderia executar programa.
+// Exceção: worktree de um repositório da sessão (provada por arquivo, sem git), que usa a configuração desse repositório.
+function dentro(pasta, base) {
+  const rel = path.relative(base, pasta);
+  return !(rel.startsWith('..') || path.isAbsolute(rel));
+}
+function mesmoCaminho(a, b) {
+  const n = (p) => { const r = path.resolve(p); return process.platform === 'win32' ? r.toLowerCase() : r; };
+  return n(a) === n(b);
+}
+// <pasta>/.git aponta para <sessão>/.../.git/worktrees/<nome> e o gitdir de lá aponta de volta para <pasta>/.git
+// (uma pasta qualquer não forja a volta, que fica dentro da sessão).
+function worktreeDaSessao(pasta, sessao) {
+  try {
+    const m = /^gitdir:\s*(.+?)\s*$/m.exec(fs.readFileSync(path.join(pasta, '.git'), 'utf8'));
+    if (!m) return false;
+    const real = (p) => fs.realpathSync.native(p); // nome curto do Windows (59-109~1) e link viram o caminho de verdade
+    const alvo = real(resolver(pasta, m[1]));
+    const wt = path.dirname(alvo);
+    if (path.basename(wt) !== 'worktrees' || path.basename(path.dirname(wt)) !== '.git') return false;
+    if (!dentro(alvo, real(sessao))) return false;
+    const volta = resolver(alvo, fs.readFileSync(path.join(alvo, 'gitdir'), 'utf8').trim());
+    return mesmoCaminho(real(volta), real(path.join(pasta, '.git')));
+  } catch (e) { return false; }
+}
 function naSessao(pasta, sessao) {
-  const rel = path.relative(sessao, pasta);
-  if (rel.startsWith('..') || path.isAbsolute(rel)) return false;
+  if (!dentro(pasta, sessao)) return worktreeDaSessao(pasta, sessao);
   return fs.existsSync(pasta);
 }
 
