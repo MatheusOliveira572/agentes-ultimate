@@ -109,6 +109,14 @@ module.exports = function testarReferencias({ caso, validarCopia, tmp, RAIZ, hoo
     ['o teste falha sem a correção', /confirm the check would \*\*fail if the security change were removed\*\*/],
   ]) caso(`0.9.0 fix-verification: o portão "${nome}" está no texto`, re.test(fixV), 'portão sumiu ou mudou');
 
+  // Alcance da CVE: 3 vereditos, sem "desconhecido" (decisão de 11/11; rv26, b-7).
+  const cve = semQuebra(lerRef('seguranca', 'dependencias', 'dependency-cve-scanning-1.md'));
+  const usoCve = cve.slice(cve.indexOf('### Usage / reachability analysis'));
+  const vereditos = [...usoCve.matchAll(/ - \*\*`(\w+)`\*\* —/g)].map((m) => m[1]);
+  caso('0.9.0 CVE: a escala tem só os 3 vereditos (reachable, not_reachable, not_applicable)', vereditos.join() === 'reachable,not_reachable,not_applicable' && /There are three answers and no "unknown"/.test(usoCve), vereditos.join() || 'escala não achada');
+  const todoCve = cve + semQuebra(lerRef('seguranca', 'dependencias', 'dependency-cve-scanning-2.md'));
+  caso('0.9.0 CVE: nenhum veredito fora da escala nas 2 partes', !/`unknown`|not_imported|reachable_call_path/.test(todoCve), 'veredito antigo voltou');
+
   // Movimento: a exceção mora num lugar só, cobre o acordeão aprovado (F6) e as outras regras apontam para ela (rv26, M-1).
   caso('0.9.0 movimento: a exceção cobre o F6 (grid-template-rows)', /\*\*Exceções:\*\*[^;]*`grid-template-rows`/.test(semQuebra(lerRef('design', 'movimento', 'INDICE.md'))), 'exceção não cobre o F6');
   for (const [pasta, arq, vezes] of [['design', 'nivel-hd.md', 2], ['design', 'mundos/INDICE.md', 1], ['design', 'impressionar.md', 1], ['engenharia', 'desempenho-web.md', 1], ['engenharia', 'interface-web.md', 1]]) {
