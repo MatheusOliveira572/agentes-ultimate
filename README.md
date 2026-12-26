@@ -207,8 +207,8 @@ context7, 21st, strix, semgrep, Chrome DevTools MCP e o detector de interface s�
   de cada agente pela tarefa, pela tabela da skill `ultimate` §1b (revisão nunca abaixo de opus/high). Vale também
   `"true"`/`"false"` em texto. Sem a chave, nada muda.
 - `"travas_sem_perguntar": ["/caminho/do/projeto"]`, só em `~/.claude/agentes-ultimate/config.json`: nos projetos da lista (caminho
-  real, inteiro, sem atalho), as travas não perguntam. `git push` sozinho, lido por inteiro e limpo, passa direto. **O que não deu
-  para conferir por inteiro não sai:** commit e push juntos em forma que a trava não lê com certeza, pasta fora do projeto, leitura
+  real, inteiro, sem atalho), as travas não perguntam. `git push` sozinho, lido por inteiro e limpo, passa direto. **O envio que
+  a trava percebe que não conferiu por inteiro é recusado** (não é garantia: veja o que passa calado em "Limites conhecidos"): commit e push juntos em forma que a trava não lê com certeza, pasta fora do projeto, leitura
   que passa do prazo ou do tamanho, `npm publish`, `npm run deploy` e `gh ... --push` são recusados, com a instrução de refazer (ou
   de você enviar no seu terminal). Também não sai o que parece segredo nem arquivo de nome sensível. Commit sozinho em forma
   incerta segue com aviso, porque o push seguinte lê os commits. Deploy de produção (`vercel --prod`, `netlify --prod`) passa sem
@@ -257,6 +257,9 @@ cria memória na sua pasta de usuário nem na raiz do disco.
     depois avisa e o push seguinte barra. **Script que também publica** (`sh deploy.sh`, `npm run <nome>`, `.\deploy.ps1`, `npx gh-pages`)
     não pergunta nada: o segredo chega ao remoto, e o depois só avisa "já foi publicado: troque a chave". Fora da pasta da sessão, nada é
     lido: o depois fica calado e o push só pergunta "não conferido".
+  - **Passam calados no push, mesmo com segredo:** arquivo que o git trata como binário (`-diff` ou `binary` no `.gitattributes`, ou
+    com byte nulo); commit que o git já conta como enviado a outro lugar (`origin` trocado por `set-url` ou `pushurl`, ou enviado a
+    partir de `origin/<ramo>`); e segredo escrito no texto da mensagem do commit ou da tag.
   - Arquivo em UTF-16 (o que o Windows PowerShell 5.1 grava com `>` e `>>`) não é lido: passa pelas 3 barreiras.
   - Formas pouco comuns de commit perguntam mesmo sem segredo (`git rm`, `git mv`, `checkout -b`, `switch -c`, `npm test && git commit`,
     `commit -S`, "R$5" na mensagem, `--trailer`,
