@@ -1,4 +1,4 @@
-<!-- Adaptado de pbakaus/impeccable/skill/reference/critique.md @e89e3ad, © 2025 Paul Bakaus, Apache-2.0. Alterações: tradução, condensação (48 KB → 2 arquivos), troca dos comandos e do registro do impeccable pelo nosso protocolo; alterado por agentes-ultimate. Licença em terceiros/pbakaus-impeccable/ (com NOTICE.md). -->
+<!-- Adaptado de pbakaus/impeccable/skill/reference/critique.md @a80f046, © 2025 Paul Bakaus, Apache-2.0. Alterações: tradução, condensação (48 KB → 2 arquivos), troca dos comandos e do registro do impeccable pelo nosso protocolo; em 2026-12-26 entrou do a80f046 só 3 regras (caminho de falha no código, dizer o que foi varrido, nenhum achado cortado), o resto segue o e89e3ad; alterado por agentes-ultimate. Licença em terceiros/pbakaus-impeccable/ (com NOTICE.md). -->
 <!-- ref: tema=critica-de-design; palavras=critica de design, criticar a tela, revisao de ux, heuristicas, nielsen, pontuacao de usabilidade, carga cognitiva, avaliar a interface, avalie a interface, problemas de ux, revisar o design; agentes=designer-interface, designer-paineis, designer-documentos, revisor -->
 <!-- teste-ref: sim=faça a crítica de design da tela com as heurísticas de Nielsen e a carga cognitiva | avalie a interface do app: o que funciona e os problemas de ux por prioridade; nao=calcule o imposto de renda diferido -->
 # Crítica de design (revisão de UX com pontuação)
@@ -25,6 +25,12 @@ Duas avaliações independentes e uma síntese. Pontuação, carga cognitiva e p
 - **Carga cognitiva:** a lista de 8 itens de `heuristicas.md`; decisão com mais de 4 opções visíveis é achado.
 - **Jornada emocional:** regra do pico e do fim; vales emocionais; tranquilizar nos momentos de risco alto.
 - **Heurísticas de Nielsen:** as 10, notas de 0 a 4 (`heuristicas.md`).
+- **Comportamento:** siga no código o caminho de falha de cada controle (copiar, enviar, alternar); nunca julgue
+  comportamento por captura de tela.
+
+## Avaliação B: detector sem achado não é tela limpa
+Diga sempre o que foi varrido (arquivos, páginas e larguras): o detector não julga layout. Detector ausente ou com erro:
+"varredura automática indisponível", e siga com o navegador e a revisão manual.
 
 ## Relatório
 1. **Pontuação:** tabela das 10 heurísticas (nota e o problema-chave); total sobre o máximo aplicável (4 × heurísticas
@@ -34,7 +40,8 @@ Duas avaliações independentes e uma síntese. Pontuação, carga cognitiva e p
 3. **Impressão geral** (3–4 linhas).
 4. **O que funciona** (obrigatório: o que manter).
 5. **Problemas prioritários:** os 3 a 5 de maior impacto, em ordem, cada um com **[P0–P3]**, o quê, por que importa, a
-   correção concreta e qual arquivo de referência ajuda (`../polimento.md`, `../cor/INDICE.md`...).
+   correção concreta e qual arquivo de referência ajuda (`../polimento.md`, `../cor/INDICE.md`...). **Todos os outros
+   achados vêm em lista curta, também com P0–P3:** nenhum é cortado nem juntado a outro.
    | P0 bloqueante (impede a tarefa: corrigir já) | P1 grave (dificulta muito: antes de publicar) | P2 menor (incomoda,
    tem contorno: próximo passe) | P3 acabamento (quando der) |
 6. **Alertas por persona:** 2–3 personas escolhidas pelo tipo de tela (`heuristicas.md`), cada uma com o que quebrou para

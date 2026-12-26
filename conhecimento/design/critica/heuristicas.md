@@ -1,4 +1,4 @@
-<!-- Adaptado de pbakaus/impeccable/skill/reference/critique.md @e89e3ad (Reference Material), © 2025 Paul Bakaus, Apache-2.0. Alterações: tradução e condensação das tabelas de nota, da carga cognitiva e das personas; alterado por agentes-ultimate. Licença em terceiros/pbakaus-impeccable/ (com NOTICE.md). -->
+<!-- Adaptado de pbakaus/impeccable/skill/reference/critique.md e skill/reference/critique-rubric.md @a80f046 (a régua mudou para o critique-rubric.md na origem), © 2025 Paul Bakaus, Apache-2.0. Alterações: tradução e condensação das tabelas de nota, da carga cognitiva e das personas; em 2026-12-26 entrou do a80f046 só o teto da faixa com P0 ou P1, o resto segue o e89e3ad; alterado por agentes-ultimate. Licença em terceiros/pbakaus-impeccable/ (com NOTICE.md). -->
 <!-- ref: tema=heuristicas; palavras=heuristicas de nielsen, nota de usabilidade, carga cognitiva, personas, persona, memoria de trabalho, excesso de opcoes; agentes=designer-interface, designer-paineis, designer-documentos, revisor -->
 <!-- teste-ref: sim=dê nota às heurísticas de Nielsen desta tela e avalie a carga cognitiva | teste a tela com personas: usuário avançado e quem usa pela primeira vez; nao=atualize a planilha de comissões -->
 # Heurísticas, carga cognitiva e personas (material de apoio da crítica)
@@ -21,6 +21,7 @@ lacunas pequenas; **4** excelente em toda a tela.
 Faixas do total (de 40): 36–40 excelente (só acabamento); 28–35 bom (atacar os pontos fracos); 20–27 aceitável (melhorias
 grandes antes de agradar); 12–19 fraco (refazer a experiência); 0–11 crítico (redesenho). Com "n/a", leia pela
 porcentagem: 90%+ excelente, 70%+ bom, 50%+ aceitável, 30%+ fraco, abaixo disso crítico (24/32 = 75% = bom).
+**Com P0 ou P1 aberto, a faixa não passa de "aceitável"**; a nota fica como está.
 
 ## Carga cognitiva
 Três tipos: **intrínseca** (a tarefa em si; não se tira, se organiza), **estranha** (o desenho ruim; é a que se corta),

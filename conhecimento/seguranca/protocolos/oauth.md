@@ -1,4 +1,4 @@
-<!-- Adaptado de usestrix/strix/strix/skills/protocols/oauth.md @6b7ae2e, © 2025 OmniSecure Inc., Apache-2.0. Alterações: tirados o cabeçalho, o jinja e os comandos da ferramenta, mantido em inglês; alterado por agentes-ultimate. Licença em terceiros/usestrix-strix/. -->
+<!-- Adaptado de usestrix/strix/strix/skills/protocols/oauth.md @1435efc, © 2025 OmniSecure Inc., Apache-2.0. Alterações: tirados o cabeçalho, o jinja e os comandos da ferramenta, mantido em inglês; em 2026-12-26 entrou do 1435efc só a prova de impacto depois do vínculo forjado, o resto segue o 6b7ae2e; alterado por agentes-ultimate. Licença em terceiros/usestrix-strix/. -->
 <!-- ref: tema=seg-protocolos-oauth; palavras=fluxo oauth, seguranca oauth, fluxo oauth no codigo; agentes=auditor-seguranca, engenheiro-software -->
 <!-- teste-ref: sim=audite o sistema quanto a fluxo oauth | o código pode ter seguranca oauth, confira; nao=escreva o texto da campanha de natal -->
 # OAuth 2.0 / OIDC
@@ -126,6 +126,7 @@ Authorization servers must support PKCE, public clients must use it, and confide
 
 **Account Linking**
 - OAuth login links attacker's IdP identity to victim's local account without re-auth
+- After any attacker-controlled link, enumerate every identity consumer (provider sign-in, callback, session/token issuance, recovery, authorization). Prove whether the linked identity authenticates as or controls the victim. A stored profile change is not the impact boundary
 - Email collision: same email from different IdP providers
 
 ## Testing Methodology

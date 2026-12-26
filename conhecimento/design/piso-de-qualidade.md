@@ -1,4 +1,4 @@
-<!-- Adaptado de pbakaus/impeccable/skill/reference/craft-floor.md @e89e3ad, © 2025 Paul Bakaus, Apache-2.0. Alterações: tradução, corte das marcas de regra e do bloco de outro modelo, ajuste ao protocolo (marca e decisões do projeto vencem); alterado por agentes-ultimate. Licença em terceiros/pbakaus-impeccable/ (com NOTICE.md). -->
+<!-- Adaptado de pbakaus/impeccable/skill/reference/craft-floor.md @a80f046, © 2025 Paul Bakaus, Apache-2.0. Alterações: tradução, corte das marcas de regra e do bloco de outro modelo, ajuste ao protocolo (marca e decisões do projeto vencem); em 2026-12-26 entrou do a80f046 só a barra lateral proibida em qualquer técnica, o resto segue o e89e3ad; alterado por agentes-ultimate. Licença em terceiros/pbakaus-impeccable/ (com NOTICE.md). -->
 <!-- ref: tema=piso-de-qualidade; palavras=piso de qualidade, acabamento, cara de ia, cara de template, visual amador, antes de editar a tela, premium, visual premium, refinado, sofisticado; agentes=designer-interface, designer-paineis, designer-documentos, designer-sites -->
 <!-- teste-ref: sim=a tela está com cara de template feito por IA, dê um acabamento premium | antes de editar a tela, confira o piso de qualidade do visual; nao=lance as notas fiscais de entrada -->
 # Piso de qualidade (ler logo antes de editar uma tela ou peça)
@@ -33,7 +33,8 @@ Estrutura:
 Superfície:
 - texto em gradiente (ênfase vem de peso ou tamanho);
 - **vidro e desfoque como enfeite** em vez de efeito com função (onde usar e como fazer: `apple/materiais.md`);
-- borda colorida lateral de mais de 1 px em cartão, item de lista, aviso ou alerta;
+- barra num lado só de caixa arredondada (borda, sombra interna ou pseudo-elemento), de qualquer cor ou estado: use
+  borda inteira, tom de fundo ou ícone na frente;
 - sombra dura deslocada (`4px 4px 0`) fora de um mundo neobrutalista de fato;
 - minigráficos, anéis de progresso e retângulos arredondados com sombra no lugar de conteúdo;
 - fonte monoespaçada como fantasia de "técnico" (ela é para código, dado e medida);

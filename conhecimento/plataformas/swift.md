@@ -1,4 +1,4 @@
-<!-- Adaptado de emilkowalski/skills/skills/write-swift/SKILL.md @a81dbca, © 2026 Emil Kowalski, MIT. Alterações: tradução, condensação (42 KB → este arquivo), corte dos exemplos; alterado por agentes-ultimate. Licença em terceiros/emilkowalski-skills/. -->
+<!-- Adaptado de emilkowalski/skills/skills/write-swift/SKILL.md @82d613b, © 2026 Emil Kowalski, MIT. Alterações: tradução, condensação (42 KB → este arquivo), corte dos exemplos; em 2026-12-26 entrou do 82d613b só a condição da `nonisolated` assíncrona, o resto segue o a81dbca; alterado por agentes-ultimate. Licença em terceiros/emilkowalski-skills/. -->
 <!-- ref: tema=swift; palavras=swift, swiftui, xcode, actor, async await em swift, sendable, concorrencia em swift, swift testing, codigo swift; agentes=engenheiro-software -->
 <!-- teste-ref: sim=escreva o modelo de dados em swift com struct, enum e concorrência segura | o compilador do swift reclama de sendable no actor, corrija; nao=revise o orçamento de marketing do semestre -->
 # Swift moderno (Swift 6.x)
@@ -27,7 +27,9 @@ com `throws` comum. `!` só onde você enuncia a invariante (prefira `#require`/
 1. Tudo no ator principal (serve à maioria dos apps). 2. `async/await` para esconder espera (rede, disco). 3. `@concurrent`
 para tirar **o seu** trabalho pesado do principal, só depois do Instruments mostrar travamento. 4. `actor` para tirar
 **estado** do principal, quando o vaivém pesar.
-- `nonisolated` roda onde é chamado: o padrão certo para API de biblioteca.
+- `nonisolated` síncrona roda onde é chamada: o padrão certo para API de biblioteca. A `nonisolated` **`async`** só fica
+  no ator de quem chama com `NonisolatedNonsendingByDefault` ligada (Swift 6.2+, vem com Approachable Concurrency); sem
+  a opção, sai para o conjunto concorrente (SE-0461). Confira a opção do projeto antes de contar com isso.
 - Não crie tarefa para trabalho trivial; uma tarefa por operação de ponta a ponta.
 - **`await` é ponto de suspensão e quebra a atomicidade:** o estado pode mudar; confira de novo depois de cada `await`.
 - Ator: mude o estado em métodos síncronos (rodam inteiros); métodos `async` finos; ator não é fila FIFO (use tarefa ou

@@ -1,4 +1,4 @@
-<!-- Adaptado de jakubkrehel/skills/skills/better-accessibility/SKILL.md @592aedc, © 2026 Jakub Krehel, MIT. Alterações: tradução, corte; alterado por agentes-ultimate. Licença em terceiros/jakubkrehel-skills/. -->
+<!-- Adaptado de jakubkrehel/skills/skills/better-accessibility/SKILL.md @fbe6ed9, © 2026 Jakub Krehel, MIT. Alterações: tradução, corte; em 2026-12-26 entrou do fbe6ed9 só a pausa do que atualiza sozinho e a área rolável sem filho focável, o resto segue o 592aedc; alterado por agentes-ultimate. Licença em terceiros/jakubkrehel-skills/. -->
 <!-- ref: tema=acessibilidade; palavras=acessibilidade, wcag, leitor de tela, teclado, foco visivel, aria, contraste minimo, area de toque, alvo de toque, movimento reduzido, zoom de 200; agentes=designer-interface, designer-paineis, designer-documentos, engenheiro-software, testador-qa, designer-sites -->
 <!-- teste-ref: sim=revise a acessibilidade da tela: teclado, foco visível e leitor de tela | o formulário precisa passar no WCAG 2.2 AA com aria e área de toque mínima; nao=faça a previsão de vendas do trimestre -->
 # Acessibilidade (WCAG 2.2 A e AA)
@@ -36,8 +36,9 @@ tecnologia assistiva não consegue fazer. O resto (inclusive AAA) é recomendaç
   que carregam sentido 3:1 (1.4.11). Controle inativo e logotipo são exceção. Falhou: relate o par e o critério.
 - **Movimento reduzido:** movimento só dentro de `@media (prefers-reduced-motion: no-preference)`; reduzido = troca de
   deslize e escala por esmaecer; paralaxe e reprodução automática desligadas.
-- **Nada que o usuário precisa depende de tempo:** o que se move ou atualiza sozinho por mais de 5 s tem pausa (2.2.2);
-  toast com ação ou erro fica até ser fechado.
+- **Nada que o usuário precisa depende de tempo:** o que se move, pisca ou rola por mais de 5 s tem pausa; o que
+  **atualiza sozinho** tem sempre pausa ou controle de frequência, mesmo antes dos 5 s (2.2.2); toast com ação ou erro
+  fica até ser fechado.
 - **Conteúdo dinâmico:** validação de campo por `aria-describedby`; atualização não urgente em região `role="status"`
   (renderizada vazia antes); urgente em `role="alert"`; teste nos leitores de tela do público.
 - **Texto alternativo pelo propósito:** decorativa `alt=""`; informativa descreve o sentido; funcional descreve a ação.
@@ -52,6 +53,7 @@ tecnologia assistiva não consegue fazer. O resto (inclusive AAA) é recomendaç
 | `<div onClick>` / `<span onClick>` | `<button>` ou `<a href>` |
 | `role="button"` sem tratamento de tecla | elemento nativo, ou o mapa de teclas do APG |
 | `tabindex` positivo | ordem do DOM e `0` |
+| `overflow: auto` em área sem filho focável | `tabindex="0"`, `role="region"` e nome acessível |
 | botão de enviar desabilitado até validar | habilitado, validar no envio |
 | região `role="status"` montada já com o texto | renderizar vazia e atualizar o texto |
 | `aria-live="assertive"` em toast de sucesso | `role="status"` |

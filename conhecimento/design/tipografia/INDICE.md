@@ -1,4 +1,4 @@
-<!-- Adaptado de jakubkrehel/skills/skills/better-typography/SKILL.md @592aedc, © 2026 Jakub Krehel, MIT. Alterações: tradução, corte, ajuste ao protocolo (a marca do projeto vence); alterado por agentes-ultimate. Licença em terceiros/jakubkrehel-skills/. -->
+<!-- Adaptado de jakubkrehel/skills/skills/better-typography/SKILL.md @fbe6ed9, © 2026 Jakub Krehel, MIT. Alterações: tradução, corte, ajuste ao protocolo (a marca do projeto vence); em 2026-12-26 entrou do fbe6ed9 só a entrelinha 1,4 só para 3+ linhas, o resto segue o 592aedc; alterado por agentes-ultimate. Licença em terceiros/jakubkrehel-skills/. -->
 <!-- ref: tema=tipografia; palavras=tipografia, fonte, fontes, tipo de letra, escala tipografica, entrelinha, altura da linha, espacamento entre letras, hierarquia do texto, titulos e corpo, tamanho da fonte, formatar documento; agentes=designer-documentos, designer-interface, designer-paineis, engenheiro-software, designer-sites -->
 <!-- teste-ref: sim=acerte a tipografia do relatório: escala, entrelinha e hierarquia dos títulos | a fonte do slide está pequena e a altura da linha apertada, revise a tipografia; nao=reconcilie os lançamentos do banco com o razão -->
 # Tipografia: como o texto aparece (escala, espaço, carga, quebra, pontuação)
@@ -55,7 +55,7 @@ título e corpo legível a 3 m (≈ 18 pt ou mais).
 | `font-variation-settings` para peso ou `opsz` | `font-weight`; deixar `font-optical-sizing: auto` |
 | `font-feature-settings: "tnum"` | `font-variant-numeric: tabular-nums` |
 | entrelinha em px/rem | número sem unidade |
-| entrelinha apertada em texto que quebra | 1,4 ou mais |
+| entrelinha apertada em texto de 3+ linhas | 1,4 ou mais |
 | espaço entre letras em px | o mesmo em `em` |
 | corpo em px | `rem` |
 | peso 100–300 abaixo de 18 px | 400 ou mais |

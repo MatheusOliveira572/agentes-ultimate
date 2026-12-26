@@ -1,4 +1,4 @@
-<!-- Adaptado de jakubkrehel/skills/skills/better-interface/SKILL.md @592aedc, © 2026 Jakub Krehel, MIT. Alterações: tradução, corte; semáforo por impacto e "o que funciona" pela ideia do Superfuture design review (Figma Community, só a ideia, texto nosso); alterado por agentes-ultimate. Licença em terceiros/jakubkrehel-skills/. -->
+<!-- Adaptado de jakubkrehel/skills/skills/better-interface/SKILL.md @fbe6ed9, © 2026 Jakub Krehel, MIT. Alterações: tradução, corte; semáforo por impacto e "o que funciona" pela ideia do Superfuture design review (Figma Community, só a ideia, texto nosso); em 2026-12-26 entrou do fbe6ed9 só o ALTO fora do teto e a medida declarada como prova, o resto segue o 592aedc; alterado por agentes-ultimate. Licença em terceiros/jakubkrehel-skills/. -->
 <!-- ref: tema=revisao-de-tela; palavras=revisar a tela, revisao de tela, revisao de design, revisar o design, revisar a interface, semaforo, o que funciona, site institucional, site bonito, visual premium, redesenhe, redesenho, app; agentes=revisor, designer-interface, designer-paineis, designer-sites -->
 <!-- teste-ref: sim=revise a tela nova antes de ir ao usuário, com semáforo por impacto | faça a revisão de design da interface do app com o que funciona e o que corrigir; nao=faça a declaração do imposto de renda -->
 # Revisão de tela: prova, não gosto
@@ -11,13 +11,16 @@
    texto (`../escrita/texto-de-interface.md`), tipografia (`tipografia/INDICE.md`), cor (`cor/INDICE.md`), detalhes
    (`detalhes-interface.md`). Movimento: `movimento/INDICE.md`. Plataforma Apple: `apple/INDICE.md`.
 4. **Conferir o que dá:** afirmação sobre renderização sem ter visto a tela renderizada vira **"não verificado"**.
+   Resultado que sai de valor declarado (painel fixo de 384 px numa tela de 320 px) é achado de código, com `arquivo:linha`.
+   Captura de tela sozinha não prova achado de código.
 5. **Pela gravidade para o usuário:** ALTO (impede ou engana); MÉDIO (prejudica entendimento, eficiência, adaptação ou
    consistência); BAIXO (acabamento). Sempre ALTO, mesmo em tela secundária: conteúdo ou controle cortado, sobreposto ou
    inalcançável em 320 px ou zoom de 200%; texto ou controle abaixo do contraste exigido; estado ou significado só em cor.
 6. **A correção mais barata:** (1) apagar (separador que o espaço faria, animação em interação frequente, ARIA que o
    nativo dispensa); (2) usar a plataforma (elemento nativo, anel de foco do navegador); (3) reusar o que o projeto tem
    (token, degrau, curva); (4) corrigir o valor; (5) só então acrescentar.
-7. **Achado sistêmico é um só,** com todos os lugares na mesma linha. **No máximo 15 achados**; nunca encher até o teto.
+7. **Achado sistêmico é um só,** com todos os lugares na mesma linha. **No máximo 15 achados**, e **ALTO não conta no teto:
+   liste todos**; nunca encher até o teto.
    Revisão curta ou sem achado é resultado válido. Revise sem alterar, salvo pedido.
 
 ## Relatório (semáforo por impacto)

@@ -1,4 +1,4 @@
-<!-- Adaptado de usestrix/strix/strix/skills/protocols/graphql.md @6b7ae2e, © 2025 OmniSecure Inc., Apache-2.0. Alterações: tirados o cabeçalho, o jinja e os comandos da ferramenta, mantido em inglês; alterado por agentes-ultimate. Licença em terceiros/usestrix-strix/. -->
+<!-- Adaptado de usestrix/strix/strix/skills/protocols/graphql.md @1435efc, © 2025 OmniSecure Inc., Apache-2.0. Alterações: tirados o cabeçalho, o jinja e os comandos da ferramenta, mantido em inglês; em 2026-12-26 entrou do 1435efc só seguir o campo gravado por mutation até quem o consome fora do GraphQL, o resto segue o 6b7ae2e; alterado por agentes-ultimate. Licença em terceiros/usestrix-strix/. -->
 <!-- ref: tema=seg-protocolos-graphql; palavras=seguranca graphql, graphql introspection, seguranca graphql no codigo; agentes=auditor-seguranca, engenheiro-software -->
 <!-- teste-ref: sim=audite o sistema quanto a seguranca graphql | o código pode ter graphql introspection, confira; nao=faça o fechamento do orçamento de viagens -->
 # GraphQL
@@ -96,6 +96,7 @@ Ensure per-type authorization is enforced inside resolvers. Verify connection fi
 **Mutation Bypass**
 - Probe mutations for partial updates bypassing validation (JSON Merge Patch semantics)
 - Test mutations that accept extra fields passed to downstream logic
+- Trace controlled security fields into non-GraphQL consumers such as recovery, invitations, jobs, exports, or authorization. Probe candidate action routes with their plausible HTTP verbs and body formats. A GET 404 alone does not close the chain
 
 ### Batching & Alias Abuse
 

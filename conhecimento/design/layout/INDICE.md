@@ -1,4 +1,4 @@
-<!-- Adaptado de jakubkrehel/skills/skills/better-layout/SKILL.md @592aedc, © 2026 Jakub Krehel, MIT. Alterações: tradução, corte; o grid e a escala do projeto vencem; alterado por agentes-ultimate. Licença em terceiros/jakubkrehel-skills/. -->
+<!-- Adaptado de jakubkrehel/skills/skills/better-layout/SKILL.md @fbe6ed9, © 2026 Jakub Krehel, MIT. Alterações: tradução, corte; o grid e a escala do projeto vencem; em 2026-12-26 entrou do fbe6ed9 só quais filhos flex encolhem e a `dvh` com o teclado aberto, o resto segue o 592aedc; alterado por agentes-ultimate. Licença em terceiros/jakubkrehel-skills/. -->
 <!-- ref: tema=layout; palavras=layout, espacamento, alinhamento, grade, grid, agrupamento, hierarquia visual, responsivo, quebra de layout, margens, ordem de leitura; agentes=designer-interface, designer-paineis, designer-documentos, engenheiro-software, designer-sites -->
 <!-- teste-ref: sim=o layout da página está desalinhado e o espaçamento entre os grupos confuso | revise o grid e o alinhamento do documento, com margens e ordem de leitura; nao=calcule a provisão de férias -->
 # Layout: agrupar, alinhar, espaçar, aguentar o pior caso
@@ -27,15 +27,21 @@ precisa de falha que dá para mostrar (corte, sobreposição, ordem errada), nã
   Cabeçalho fixo: `scroll-padding-block-start` com a altura dele.
 - **Ponto de quebra vem do conteúdo,** não de aparelho; mantenha o layout largo até ele deixar de caber; consulta de
   contêiner para o componente; teste a menor e a maior largura suportadas.
+- **Diga quais filhos encolhem:** filho flex encolhe por padrão, mas nunca abaixo da largura mínima do conteúdo.
+  `flex-shrink: 0` em ícone, avatar, caixa de seleção e botão de ícone (no filho flex, que pode ser o invólucro), senão o
+  círculo vira cápsula. `min-width: 0` no filho com texto e `minmax(0, 1fr)` na trilha: sem isso, palavra longa, URL ou
+  tabela estoura a tela, e reticências e `overflow-wrap` não fazem nada.
 - **Planeje crescimento:** tradução aumenta o texto (o rótulo de uma palavra é o mais arriscado); `max-width` e
   `min-height`, nunca largura ou altura fixas em caixa com texto. Ação crítica nunca onde zoom ou rolagem a cortam.
 
 ## Antes de terminar
 | Padrão | Correção |
 |---|---|
-| trilha `1fr` ou filho flex com texto longo ou tabela larga estourando | `minmax(0, 1fr)`; `min-width: 0` no filho |
+| trilha `1fr` com texto longo ou tabela larga estourando | `minmax(0, 1fr)` |
+| reticências ou `overflow-wrap` em filho flex sem `min-width: 0` | `min-width: 0` no filho flex |
+| `border-radius: 50%` ou `<svg>` em filho flex sem `flex-shrink: 0` | `flex-shrink: 0` no filho flex |
 | `width: 100vw` | `width: 100%` (100vw inclui a barra de rolagem) |
-| `height: 100vh` em painel de altura cheia no celular | `100dvh` |
+| `height: 100vh` em painel de altura cheia no celular | `100dvh`: acompanha a barra do navegador, **não o teclado** (por padrão ele só encolhe a janela visual; ver `../../plataformas/web-no-celular.md`); a ação do rodapé não depende dela |
 | `height:` fixo em caixa com texto | `min-height`, ou `max-height` com rolagem |
 | `@media (max-width)` dentro de componente reutilizável | `@container` no pai |
 | `env(safe-area-inset-*)` sem `viewport-fit=cover` | acrescentar a meta tag |

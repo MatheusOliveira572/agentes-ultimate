@@ -1,4 +1,4 @@
-<!-- Adaptado de emilkowalski/skills/skills/mobile-native/SKILL.md @a81dbca, © 2026 Emil Kowalski, MIT. Alterações: tradução, corte da saudação e dos blocos de código; alterado por agentes-ultimate. Licença em terceiros/emilkowalski-skills/. -->
+<!-- Adaptado de emilkowalski/skills/skills/mobile-native/SKILL.md @82d613b, © 2026 Emil Kowalski, MIT. Alterações: tradução, corte da saudação e dos blocos de código; em 2026-12-26 entrou do 82d613b só a correção sobre o teclado no iPhone, o resto segue o a81dbca; alterado por agentes-ultimate. Licença em terceiros/emilkowalski-skills/. -->
 <!-- ref: tema=web-no-celular; palavras=celular, no celular, mobile, iphone, android, tela pequena, toque, hover preso, zoom no campo, 100vh, notch, area segura, pwa; agentes=engenheiro-software, designer-interface, designer-paineis -->
 <!-- teste-ref: sim=no celular o hover fica preso e a página dá zoom no campo de texto | o app web no iphone corta no notch e o 100vh passa da tela; nao=calcule o custo de frete por região -->
 # Web que parece nativa no celular
@@ -33,8 +33,9 @@ Nos campos, o teclado certo: `inputmode="numeric"` (códigos), `"decimal"` (valo
 `autocapitalize="none"` e `autocorrect="off"` em e-mail, usuário e código.
 
 ## Piso de todo app web para celular
-Meta viewport com `width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content` (no
-Android o teclado encolhe a janela como no iOS); o `theme-color` por tema; o realce de toque desligado com `:active`;
+Meta viewport com `width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content` (o
+teclado encolhe a janela no Chrome do Android; **não conte com isso no iPhone**: teste o rodapé e o campo com o teclado
+aberto); o `theme-color` por tema; o realce de toque desligado com `:active`;
 hover protegido pela media query; `overscroll-behavior` na raiz; campos ≥ 16 px.
 
 ## Testar no aparelho

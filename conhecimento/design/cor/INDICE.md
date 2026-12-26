@@ -1,4 +1,4 @@
-<!-- Adaptado de jakubkrehel/skills/skills/better-colors/SKILL.md @592aedc, © 2026 Jakub Krehel, MIT. Alterações: tradução, corte; a paleta da marca do projeto vence; alterado por agentes-ultimate. Licença em terceiros/jakubkrehel-skills/. -->
+<!-- Adaptado de jakubkrehel/skills/skills/better-colors/SKILL.md @fbe6ed9, © 2026 Jakub Krehel, MIT. Alterações: tradução, corte; a paleta da marca do projeto vence; em 2026-12-26 entrou do fbe6ed9 só "meça o par" no lugar de "vá para o 600", o resto segue o 592aedc; alterado por agentes-ultimate. Licença em terceiros/jakubkrehel-skills/. -->
 <!-- ref: tema=cor; palavras=cor, cores, paleta, contraste, tokens de cor, rampa de cor, oklch, tema escuro, modo escuro, cor da marca, gradiente; agentes=designer-interface, designer-paineis, designer-documentos, engenheiro-software, designer-sites -->
 <!-- teste-ref: sim=monte a paleta e os tokens de cor do app com tema escuro | o contraste das cores do relatório está ruim, revise a paleta; nao=prepare o parecer sobre a cláusula de multa -->
 # Cor: sistema de rampas, tokens por papel, contraste medido
@@ -30,8 +30,8 @@ marca do projeto (`.claude/base/PROJETO.md`, manual da marca) vence.
 - **Tema escuro** não é a rampa clara invertida: menos croma no destaque, mais degraus no lado escuro, todos os pares
   medidos de novo. Um mecanismo só de troca (`prefers-color-scheme` ou classe `.dark`).
 - Correção de contraste muda a **luminosidade**, não o matiz. `prefers-contrast: more` com valor próprio por tema.
-- Texto sobre cor com transparência: meça o resultado ou use um token sólido. Branco sobre o degrau 500 da maioria dos
-  matizes falha 4,5:1: vá para o 600.
+- Texto sobre cor com transparência: meça o resultado ou use um token sólido. Branco sobre o degrau 500
+  costuma falhar 4,5:1: **meça e relate o par**; o 600 também falha em alguns matizes.
 
 ## Antes de terminar
 | Padrão | Correção |

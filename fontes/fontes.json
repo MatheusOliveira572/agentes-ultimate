@@ -6,13 +6,28 @@
       "licenca": "MIT",
       "branch": "main",
       "pasta": "emilkowalski-skills",
-      "commit_usado": "f1090bec277140d02ed202440185ad9d02ac1490",
-      "ultimo_conferido": "4061b67b8d976a186aca118594f54b638c5f718a",
-      "conferido_em": "2026-11-11",
+      "commit_usado": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "ultimo_conferido": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "conferido_em": "2026-12-26",
       "vigiar": true,
-      "commits_anteriores": [
-        "a81dbca07f2217b7103e510c0f13f8d5b017afc9"
+      "excecoes": [
+        {
+          "origem": "skills/animate/SKILL.md",
+          "commit": "f1090bec277140d02ed202440185ad9d02ac1490",
+          "motivo": "as exceções novas já entraram pelo STANDARDS.md"
+        },
+        {
+          "origem": "skills/break-ui/SKILL.md",
+          "commit": "a81dbca07f2217b7103e510c0f13f8d5b017afc9",
+          "motivo": "só redação e uma nota de -webkit-line-clamp"
+        },
+        {
+          "origem": "skills/prototype/SKILL.md",
+          "commit": "a81dbca07f2217b7103e510c0f13f8d5b017afc9",
+          "motivo": "só redação e critério de fim"
+        }
       ],
+      "uso": "Em 2026-12-26 entraram só trechos de STANDARDS, mobile-native, write-swift e pick-ui-library; o resto desses arquivos segue o commit dito na linha de crédito.",
       "arquivos": [
         {
           "origem": "skills/animate/SKILL.md",
@@ -57,10 +72,58 @@
       "licenca": "MIT",
       "branch": "main",
       "pasta": "jakubkrehel-skills",
-      "commit_usado": "592aedc44d7d5b3e29740984252902f3e5402a1c",
-      "ultimo_conferido": "8b254eb75dadf3615a6abce87aed28e1b6e4d77c",
-      "conferido_em": "2026-11-11",
+      "commit_usado": "fbe6ed9e134a8179a079e416c3111af30b0c13f5",
+      "ultimo_conferido": "fbe6ed9e134a8179a079e416c3111af30b0c13f5",
+      "conferido_em": "2026-12-26",
       "vigiar": true,
+      "excecoes": [
+        {
+          "origem": "skills/better-ui/SKILL.md",
+          "commit": "592aedc44d7d5b3e29740984252902f3e5402a1c",
+          "motivo": "o movimento saiu para better-motion; em movimento, os valores são os do Emil"
+        },
+        {
+          "origem": "skills/better-writing/SKILL.md",
+          "commit": "592aedc44d7d5b3e29740984252902f3e5402a1c",
+          "motivo": "cortes e remissões; o que há de novo já está no nosso"
+        },
+        {
+          "origem": "skills/build-design/SKILL.md",
+          "commit": "592aedc44d7d5b3e29740984252902f3e5402a1c",
+          "motivo": "cortes e remissões; o que há de novo já está no nosso"
+        },
+        {
+          "origem": "skills/interface-review/SKILL.md",
+          "commit": "592aedc44d7d5b3e29740984252902f3e5402a1c",
+          "motivo": "cortes e remissões; o que há de novo já está no nosso"
+        },
+        {
+          "origem": "skills/state-machine/SKILL.md",
+          "commit": "592aedc44d7d5b3e29740984252902f3e5402a1c",
+          "motivo": "cortes e remissões; o que há de novo já está no nosso"
+        },
+        {
+          "origem": "skills/variant/SKILL.md",
+          "commit": "592aedc44d7d5b3e29740984252902f3e5402a1c",
+          "motivo": "cortes e remissões; o que há de novo já está no nosso"
+        },
+        {
+          "origem": "skills/teardown/SKILL.md",
+          "commit": "592aedc44d7d5b3e29740984252902f3e5402a1c",
+          "motivo": "descontinuado na origem em 2026-11-12 (37744ed); a nossa cópia continua válida pela MIT"
+        },
+        {
+          "origem": "skills/teardown/assets",
+          "commit": "592aedc44d7d5b3e29740984252902f3e5402a1c",
+          "motivo": "descontinuado na origem em 2026-11-12 (37744ed); a nossa cópia continua válida pela MIT"
+        },
+        {
+          "origem": "skills/teardown/scripts",
+          "commit": "592aedc44d7d5b3e29740984252902f3e5402a1c",
+          "motivo": "descontinuado na origem em 2026-11-12 (37744ed); a nossa cópia continua válida pela MIT"
+        }
+      ],
+      "uso": "Em 2026-12-26 entraram só trechos de better-accessibility, better-layout, better-colors, better-typography e better-interface; o resto desses arquivos segue o 592aedc.",
       "arquivos": [
         {
           "origem": "skills/better-accessibility/SKILL.md",
@@ -277,10 +340,11 @@
       "licenca": "MIT",
       "branch": "master",
       "pasta": "upstash-context7",
-      "commit_usado": "681554c5d3a688c67879d02d4f01d79ffd15df13",
-      "ultimo_conferido": "681554c5d3a688c67879d02d4f01d79ffd15df13",
-      "conferido_em": "2026-11-11",
+      "commit_usado": "3925157a3b3e931f5e8fc8538d2c6ba73568f2b8",
+      "ultimo_conferido": "3925157a3b3e931f5e8fc8538d2c6ba73568f2b8",
+      "conferido_em": "2026-12-26",
       "vigiar": true,
+      "uso": "Em 2026-12-26 entraram só 2 ideias do find-docs: --tag (existe em \"ctx7 docs\" desde a 0.13.0) e a origem do executável. Não entrou o ctx7@latest: a nossa regra é versão fixa.",
       "arquivos": [
         {
           "origem": "skills/find-docs/SKILL.md",
@@ -304,12 +368,13 @@
       "licenca": "Apache-2.0",
       "branch": "main",
       "pasta": "usestrix-strix",
-      "commit_usado": "01119158f8f50027591cbae73f37cf0a2fea644d",
-      "ultimo_conferido": "01119158f8f50027591cbae73f37cf0a2fea644d",
-      "conferido_em": "2026-11-11",
+      "commit_usado": "1435efc26a73d0fcf7f8f2e572c610980716d71d",
+      "ultimo_conferido": "1435efc26a73d0fcf7f8f2e572c610980716d71d",
+      "conferido_em": "2026-12-26",
       "vigiar": true,
       "commits_anteriores": [
-        "6b7ae2ebe4d47037a927aade23265ff4e4f27e84"
+        "6b7ae2ebe4d47037a927aade23265ff4e4f27e84",
+        "01119158f8f50027591cbae73f37cf0a2fea644d"
       ],
       "excecoes": [
         {
@@ -318,6 +383,7 @@
           "motivo": "opção A de 11/11: nosql-injection-1 e -2 continuam no texto de 6b7ae2e; as 2 linhas da query_language_injection do 0111915 ficaram de fora (mandam carregar uma skill que não temos; opção B pendente)"
         }
       ],
+      "uso": "Em 11/11 entraram a escala de CVE de 3 vereditos, o IDOR, a seção de e-mail do semantic_confusion e \"opengrep (ou semgrep)\", sem as regras do sandbox do Strix. Em 2026-12-26 entraram só trechos de fix_verification, csrf, oauth e graphql. No fix_verification não entraram: a retirada da prova do ataque, da revisão de contorno e do \"falha sem a correção\" (os nossos portões ficam) e o fluxo de ferramentas do Strix.",
       "arquivos": [
         {
           "origem": "strix/skills/custom/api_spec_testing.md",
@@ -362,6 +428,10 @@
         {
           "origem": "strix/skills/analysis/counterevidence.md",
           "destino": "conhecimento/seguranca/metodo/contraprova.md"
+        },
+        {
+          "origem": "strix/skills/analysis/fix_verification.md",
+          "destino": "conhecimento/seguranca/metodo/fix-verification-cobertura.md"
         },
         {
           "origem": "strix/skills/analysis/fix_verification.md",
@@ -610,10 +680,26 @@
       "licenca": "MIT",
       "branch": "main",
       "pasta": "affaan-m-ECC",
-      "commit_usado": "b38be6a7f6350964d59328b52f0624e1d1d552d1",
-      "ultimo_conferido": "d2ef2680594f9a17526a6e1a2e18b3d242c5d17b",
-      "conferido_em": "2026-11-11",
+      "commit_usado": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+      "ultimo_conferido": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+      "conferido_em": "2026-12-26",
       "vigiar": true,
+      "commits_anteriores": [
+        "b38be6a7f6350964d59328b52f0624e1d1d552d1"
+      ],
+      "excecoes": [
+        {
+          "origem": "agents/e2e-runner.md",
+          "commit": "b38be6a7f6350964d59328b52f0624e1d1d552d1",
+          "motivo": "o que mudou instala um pacote e usa provedor de modelo externo"
+        },
+        {
+          "origem": "rules/common/coding-style.md",
+          "commit": "b38be6a7f6350964d59328b52f0624e1d1d552d1",
+          "motivo": "a regra nova (nada de abstração antes do 2º uso) já está no nosso"
+        }
+      ],
+      "uso": "Em 2026-12-26 entraram a correção do package-manager.js e, do verification-loop, só as regras de estado, de recurso de teste e de segredo. Não entraram a varredura de segredo em shell (a trava do commit já cobre) nem o binário de terceiro baixado pelo mise.",
       "arquivos": [
         {
           "origem": "agents/architect.md",
@@ -670,11 +756,46 @@
       "licenca": "Apache-2.0",
       "branch": "main",
       "pasta": "pbakaus-impeccable",
-      "commit_usado": "e89e3ada3e875a89ac2c5d33d11e65ebef6fe285",
-      "ultimo_conferido": "24aa2547f1d80e8d0edd767d9b76bc0bb65a3b6b",
-      "conferido_em": "2026-11-02",
+      "commit_usado": "a80f04681feabc9dc5da8b0658a6abe35dc14d3d",
+      "ultimo_conferido": "a80f04681feabc9dc5da8b0658a6abe35dc14d3d",
+      "conferido_em": "2026-12-26",
       "vigiar": true,
+      "commits_anteriores": [
+        "e89e3ada3e875a89ac2c5d33d11e65ebef6fe285"
+      ],
+      "excecoes": [
+        {
+          "origem": "skill/SKILL.src.md",
+          "commit": "e89e3ada3e875a89ac2c5d33d11e65ebef6fe285",
+          "motivo": "redação e comandos do programa deles, que não usamos"
+        },
+        {
+          "origem": "skill/reference/shape.md",
+          "commit": "e89e3ada3e875a89ac2c5d33d11e65ebef6fe285",
+          "motivo": "só redação"
+        },
+        {
+          "origem": "skill/reference/polish.md",
+          "commit": "e89e3ada3e875a89ac2c5d33d11e65ebef6fe285",
+          "motivo": "redação e comandos do programa deles, que não usamos"
+        },
+        {
+          "origem": "skill/reference/visualize.md",
+          "commit": "e89e3ada3e875a89ac2c5d33d11e65ebef6fe285",
+          "motivo": "comp e semente do programa deles, que não usamos"
+        },
+        {
+          "origem": "skill/agents/impeccable-finish-reviewer.md",
+          "commit": "e89e3ada3e875a89ac2c5d33d11e65ebef6fe285",
+          "motivo": "comp e captura do programa deles, que não usamos"
+        }
+      ],
+      "uso": "Em 2026-12-26 entraram só 4 regras do critique e 1 do craft-floor. A régua do critique mudou de arquivo na origem (critique-rubric.md), que o heuristicas.md passou a citar também. Não entrou o envio do relatório ao serviço deles.",
       "arquivos": [
+        {
+          "origem": "skill/reference/critique-rubric.md",
+          "destino": "conhecimento/design/critica/heuristicas.md"
+        },
         {
           "origem": "skill/reference/critique.md",
           "destino": "conhecimento/design/critica/heuristicas.md"

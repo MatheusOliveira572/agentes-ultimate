@@ -1,4 +1,4 @@
-<!-- Adaptado de emilkowalski/skills/skills/pick-ui-library/SKILL.md @a81dbca, © 2026 Emil Kowalski, MIT. Alterações: tradução, corte da saudação; dependência nova pelo auditor; alterado por agentes-ultimate. Licença em terceiros/emilkowalski-skills/. -->
+<!-- Adaptado de emilkowalski/skills/skills/pick-ui-library/SKILL.md @82d613b, © 2026 Emil Kowalski, MIT. Alterações: tradução, corte da saudação; dependência nova pelo auditor; em 2026-12-26 entrou do 82d613b só a gaveta e a saída do Satori, o resto segue o a81dbca; alterado por agentes-ultimate. Licença em terceiros/emilkowalski-skills/. -->
 <!-- ref: tema=bibliotecas-interface; palavras=qual biblioteca, biblioteca de componentes, toast, toasts, notificacao na tela, drag and drop, arrastar e soltar, lista virtualizada, menu de comandos, biblioteca de graficos, gerenciamento de estado; agentes=engenheiro-software -->
 <!-- teste-ref: sim=qual biblioteca usar para toasts e para arrastar e soltar no app react | preciso de lista virtualizada e de um menu de comandos, que biblioteca de componentes uso?; nao=avalie o risco de crédito do cliente -->
 # Escolher a biblioteca de interface (lista curada do Emil Kowalski)
@@ -18,13 +18,14 @@
 | componentes acessíveis sem estilo (diálogo, popover, menu, select) | base-ui |
 | menu de comandos (⌘K) | cmdk |
 | toasts / notificações | Sonner |
+| gaveta / folha que sobe de baixo | Base UI Drawer |
 | campo de código de verificação (OTP) | input-otp |
 | painel de controles para ajustar valores | Leva (alternativa: dialkit) |
 | animação geral (molas, layout, entrada/saída) | motion (Framer Motion) |
 | animar números (contadores, preços) | NumberFlow |
 | texto animado | torph |
 | globo 3D | Cobe |
-| imagem OG dinâmica (HTML/CSS → SVG/PNG) | Satori |
+| imagem OG dinâmica (HTML/CSS → SVG; PNG pede outro conversor) | Satori |
 | realce de sintaxe | shiki |
 | gráfico em tempo real (rola com o tempo) | Liveline |
 | gráficos em geral (painéis) | recharts |

@@ -11,7 +11,7 @@
 |---|---|
 | lista curta antes do commit e endurecer a aplicação | `lista.md` |
 | varrer o código fonte: cada ponto alcançável é um candidato; vizinho correto não prova nada | `metodo/source-aware-discovery.md` |
-| propor correção: invariante, portões em ordem; retenha o que não passa | `metodo/fix-verification.md` |
+| propor correção: invariante, portões em ordem; retenha o que não passa | `metodo/fix-verification.md`; caminhos irmãos, quem usa hoje e o que o operador faz: `metodo/fix-verification-cobertura.md` |
 | orientar (padrão) ou auditoria completa do repositório | `modos/orientar-ou-auditar-1.md`; a completa só pela skill `/auditoria-completa` |
 | auditoria completa, por fase | `metodo/reconhecimento-1.md` → `metodo/cacar-por-cobertura-1.md` → `metodo/validar-e-relatar-1.md` |
 | escolher as classes de ataque do alvo | `classes-de-ataque-1.md` |

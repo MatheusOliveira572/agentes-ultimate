@@ -1,4 +1,4 @@
-<!-- Adaptado de usestrix/strix/strix/skills/analysis/fix_verification.md @6b7ae2e, © 2025 OmniSecure Inc., Apache-2.0. Alterações: tirados o cabeçalho, o jinja e os comandos da ferramenta, mantido em inglês; alterado por agentes-ultimate. Licença em terceiros/usestrix-strix/. -->
+<!-- Adaptado de usestrix/strix/strix/skills/analysis/fix_verification.md @1435efc, © 2025 OmniSecure Inc., Apache-2.0. Alterações: tirados o cabeçalho, o jinja e os comandos da ferramenta, mantido em inglês; em 2026-12-26 entrou do 1435efc só o que se soma às nossas regras (os portões 2, 3 e 5, que a origem retirou, ficam: refazer o ataque, revisão de contorno e "o teste falha sem a correção"); a cobertura está em fix-verification-cobertura.md, o resto segue o 6b7ae2e; alterado por agentes-ultimate. Licença em terceiros/usestrix-strix/. -->
 <!-- ref: tema=seg-metodo-fix-verification; palavras=verificar a correcao de seguranca, corrigir vulnerabilidade, verificar a correcao de seguranca no codigo; agentes=auditor-seguranca, engenheiro-software -->
 <!-- teste-ref: sim=audite o sistema quanto a verificar a correcao de seguranca | o código pode ter corrigir vulnerabilidade, confira; nao=calcule a folha de pagamento do mês -->
 # Fix Verification
@@ -26,6 +26,13 @@ means *the smallest repository-native change that satisfies everything
 above it* — not the fewest lines.
 
 ## Before You Edit
+
+Before editing, identify an existing legitimate workflow and its expected
+result. Keep that example passing before and after. For every path that
+changes the same state, check the final result — not just the response code.
+
+Then list the sibling paths, the callers of today and what the fix asks of
+them: `fix-verification-cobertura.md`.
 
 Establish these from the code, not from assumption:
 
@@ -68,13 +75,20 @@ payload, a different HTTP verb. A control that catches your one payload
 and nothing else has not closed the boundary.
 
 **4. Preserved behavior.** Exercise the legitimate case through the same
-boundary. Confirm the APIs, error semantics, and compatibility
-constraints you recorded still hold. A fix that breaks the feature will
+boundary. Grep for every symbol the patch removes or renames (an import, a
+middleware, a helper) and account for each remaining reference; a patch
+that drops `required` from the import list while another route still uses
+it does not compile. Say what status and error body a denied caller now
+gets, and make the PR text say the same thing. Confirm the APIs, error
+semantics, and compatibility constraints you recorded still hold. A fix that breaks the feature will
 be reverted, which means the vulnerability comes back.
 
 **5. Repository checks.** Run the focused tests covering the changed
 lines, then the owning package's tests, then the applicable formatter,
-linter, and type checker. Use the repository's own commands.
+linter, and type checker. Use the repository's own commands. A test that
+fails because it asserted the vulnerable behavior is part of your patch:
+update it. A test that fails because you broke a legitimate caller means
+the patch is wrong.
 
 Where practical, confirm the check would **fail if the security change
 were removed**. A test that passes both with and without the patch is
@@ -96,6 +110,27 @@ proving nothing.
   rejecting it.
 - It drags in unrelated refactors, sibling findings, or architectural
   redesign.
+- It edits a migration that has already shipped. A schema change goes in a
+  new migration.
+- It replaces the repository's existing helper or the platform's standard
+  facility with code you wrote yourself. A hand-written replacement for a
+  standard client or parser is a new attack surface.
+- It adds a limit, lockout or stricter rule that ordinary users can hit
+  without saying so. That is a behavior change: name it for the owner.
+- The check reads a value the caller controls or one that is not what it
+  seems at the moment the check runs: an identifier from the request
+  where the stored record's own value is the one that matters, an
+  identity that is regenerated on every request, a body field that an
+  earlier middleware has not parsed yet, a header a direct caller can
+  set, text that compares differently in another case or encoding, a
+  cache that remembers the answer for a different argument.
+- The refusal itself leaks. A different status or body for "exists but
+  is not yours" and "does not exist" lets the caller enumerate records.
+  Deny the way the neighbouring handlers deny, with their status code
+  and error body.
+- It drops a metric, log line or audit event the changed code emitted.
+  The owner uses those to see the attack and the clients that still need
+  to migrate.
 
 ## Withholding the Fix
 
@@ -112,6 +147,11 @@ Withhold and explain when:
   compatibility decision.
 - The invariant cannot be enforced without cross-subsystem changes you
   cannot validate.
+- A legitimate caller would have to change and no part of the fix
+  refuses only the attacker (see "What the Fix Asks of Others" in
+  `fix-verification-cobertura.md`).
+- The fix is only safe if a statement about a system outside the
+  repository is true and you have no source for it.
 - You could not establish that the vulnerable path is real in the
   current checkout. Do not patch an adjacent weakness as a consolation
   prize, and do not add speculative defense-in-depth to a path you never

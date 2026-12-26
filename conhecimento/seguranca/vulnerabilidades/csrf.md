@@ -1,4 +1,4 @@
-<!-- Adaptado de usestrix/strix/strix/skills/vulnerabilities/csrf.md @6b7ae2e, © 2025 OmniSecure Inc., Apache-2.0. Alterações: tirados o cabeçalho, o jinja e os comandos da ferramenta, mantido em inglês; alterado por agentes-ultimate. Licença em terceiros/usestrix-strix/. -->
+<!-- Adaptado de usestrix/strix/strix/skills/vulnerabilities/csrf.md @1435efc, © 2025 OmniSecure Inc., Apache-2.0. Alterações: tirados o cabeçalho, o jinja e os comandos da ferramenta, mantido em inglês; em 2026-12-26 entrou do 1435efc só seguir o valor forjado até quem o consome depois, o resto segue o 6b7ae2e; alterado por agentes-ultimate. Licença em terceiros/usestrix-strix/. -->
 <!-- ref: tema=seg-vulnerabilidades-csrf; palavras=csrf, falsificacao de requisicao, csrf no codigo; agentes=auditor-seguranca, engenheiro-software -->
 <!-- teste-ref: sim=audite o sistema quanto a csrf | o código pode ter falsificacao de requisicao, confira; nao=calcule a folha de pagamento do mês -->
 # CSRF
@@ -150,6 +150,7 @@ Cross-site request forgery abuses ambient authority (cookies, HTTP auth) across 
 - CSRF + IDOR: force actions on other users' resources once references are known
 - CSRF + Clickjacking: guide user interactions to bypass UI confirmations
 - CSRF + OAuth mix-up: bind victim sessions to unintended clients
+- Trace each forged value into later consumers (recovery, invitations, payments, authorization, exports). Try undisclosed action routes with GET/POST and form/JSON. A GET 404 does not rule out the action. Prove the highest reachable impact. A successful write is not the chain boundary
 
 ## Testing Methodology
 
@@ -159,7 +160,8 @@ Cross-site request forgery abuses ambient authority (cookies, HTTP auth) across 
 4. **Check defenses** - Anti-CSRF tokens and Origin/Referer enforcement
 5. **Attempt preflightless delivery** - Form POST, text/plain, multipart/form-data
 6. **Test navigation** - Top-level GET navigation
-7. **Cross-browser validation** - Behavior differs by SameSite and navigation context
+7. **Trace downstream use** - Exercise every security-relevant consumer of forged state across plausible methods
+8. **Cross-browser validation** - Behavior differs by SameSite and navigation context
 
 ## Validation
 

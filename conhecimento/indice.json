@@ -4173,6 +4173,29 @@
       }
     },
     {
+      "arquivo": "conhecimento/seguranca/metodo/fix-verification-cobertura.md",
+      "tema": "seg-metodo-fix-verification-cobertura",
+      "palavras": [
+        "cobertura da correcao de seguranca",
+        "caminhos irmaos",
+        "quem usa o codigo hoje",
+        "antes do merge da correcao"
+      ],
+      "agentes": [
+        "auditor-seguranca",
+        "engenheiro-software"
+      ],
+      "teste": {
+        "sim": [
+          "confira a cobertura da correcao de seguranca nos caminhos irmaos",
+          "veja quem usa o codigo hoje e o que avisar antes do merge da correcao"
+        ],
+        "nao": [
+          "calcule a folha de pagamento do mês"
+        ]
+      }
+    },
+    {
       "arquivo": "conhecimento/seguranca/metodo/fix-verification.md",
       "tema": "seg-metodo-fix-verification",
       "palavras": [

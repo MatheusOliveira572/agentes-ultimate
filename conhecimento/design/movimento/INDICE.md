@@ -1,4 +1,4 @@
-<!-- Adaptado de emilkowalski/skills/skills/review-animations/STANDARDS.md e skills/animate/SKILL.md @f1090be, © 2026 Emil Kowalski, MIT. Alterações: tradução, condensação, junção dos padrões de criação e de revisão; alterado por agentes-ultimate. Licença em terceiros/emilkowalski-skills/. -->
+<!-- Adaptado de emilkowalski/skills/skills/review-animations/STANDARDS.md @82d613b e de emilkowalski/skills/skills/animate/SKILL.md @f1090be, © 2026 Emil Kowalski, MIT. Alterações: tradução, condensação, junção dos padrões de criação e de revisão; em 2026-12-26 entrou do 82d613b só as exceções dos 300 ms e do "só transform e opacity" (STANDARDS.md), o resto segue o f1090be; alterado por agentes-ultimate. Licença em terceiros/emilkowalski-skills/. -->
 <!-- ref: tema=movimento; palavras=animacao, animacoes, animar, movimento, transicao, transicoes, easing, curva de animacao, duracao da animacao, mola, spring, micro interacao, hover animado, entrada da tela, visual premium, redesenhe, redesenho, site bonito, bonito, site institucional; agentes=engenheiro-software, designer-interface, designer-paineis, designer-documentos, designer-sites -->
 <!-- teste-ref: sim=crie a animação de entrada do modal com a curva e a duração certas | revise as animações e transições do app, estão lentas e com easing estranho; nao=calcule o ponto de equilíbrio do produto -->
 # Movimento (Emil Kowalski manda nos valores)
@@ -29,12 +29,12 @@
 | menu suspenso, select | 150–250 ms |
 | modal, gaveta | 200–500 ms |
 | marketing, explicação | pode ser maior |
-**Regra: animação de interface abaixo de 300 ms** (180 ms responde melhor que 400 ms). Divergência registrada: a mesma
-tabela admite até 500 ms em modal e gaveta; vale o menor que ainda se lê.
+**Regra: animação de interface abaixo de 300 ms** (180 ms responde melhor que 400 ms). **Exceções:** modal, gaveta e folha
+(até 500 ms) e toast (400 ms, `ease`); mesmo nelas, vale o menor que ainda se lê.
 
 ## Física
 - **Nunca `scale(0)`:** comece de `scale(0.9–0.97)` + `opacity: 0`.
-- Botão pressionado: `transform: scale(0.97)` no `:active` com `transition: transform 160ms ease-out` (0,95–0,98).
+- Botão pressionado: `transform: scale(0.97)` no `:active` com `transition: transform 160ms var(--ease-out)` (0,95–0,98).
 - Popover nasce do gatilho (`transform-origin` no ponto de onde sai).
 - **Molas** (arrastar com impulso, elemento "vivo", gesto interrompível): estilo Apple `{ duration: 0.5, bounce: 0.2 }`;
   quique sutil 0,1–0,3, e na maior parte da interface sem quique.
@@ -45,7 +45,8 @@ tabela admite até 500 ms em modal e gaveta; vale o menor que ainda se lê.
 - **Coesão:** painel profissional é seco e rápido; o lúdico pode quicar mais.
 
 ## Desempenho
-Só **`transform` e `opacity`** (pulam layout e pintura). Não mova filhos por variável de CSS no pai (recalcula todos);
+Prefira **`transform` e `opacity`** (pulam layout e pintura). **Exceções:** `clip-path` e a altura medida de acordeão;
+fora delas, nada de animar `height`, `width`, `top`, `left`, `margin` ou `padding`. Não mova filhos por variável de CSS no pai (recalcula todos);
 `transform` direto no elemento. Em Motion, os atalhos `x`/`y`/`scale`/`rotate` têm aceleração de hardware a partir da versão 14.2;
 antes dela, rodam na thread principal: atualize ou use a string completa de `transform`. Animações de layout
 (`layout`, `layoutId`) rodam na thread principal em qualquer versão. CSS vence JS sob carga; WAAPI dá controle de JS com o desempenho do CSS.
@@ -56,4 +57,4 @@ paralaxe e reprodução automática desligadas.
 
 ## Revisão (formato)
 Tabela | Antes | Depois | Por quê |, uma linha por animação, e veredito **Bloquear** (regra acima quebrada em algo
-frequente, `ease-in`, `scale(0)`, propriedade de layout animada, sem redução de movimento) ou **Aprovar**.
+frequente, `ease-in`, `scale(0)`, propriedade de layout animada fora das exceções, sem redução de movimento) ou **Aprovar**.
