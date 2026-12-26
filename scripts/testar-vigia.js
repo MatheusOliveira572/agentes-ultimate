@@ -81,6 +81,22 @@ function testarVigia({ caso, tmp, RAIZ, validarCopia }) {
   caso('M-1 vigia --diff: arquivo com exceção no registro → mostra a mudança desde o commit da exceção, com o motivo, mesmo sem commit novo',
     r.code === 0 && /\+load query_language_injection/.test(r.out) && /exceção/.test(r.out) && /6b7ae2e/.test(r.out) && /ficaram de fora/.test(r.out) && !/NAO-MOSTRAR/.test(r.out) && (r.out.match(/## skills\/nosql_injection\.md/g) || []).length === 1, r.out.slice(0, 600));
 
+  // Origem descontinuada (exceção com "vigiar": false): fora do aviso e do --diff; as outras do mesmo repositório continuam.
+  const regT = { fontes: [{ repo: 'dono/skills', licenca: 'MIT', branch: 'main', pasta: 'dono-skills', commit_usado: A, ultimo_conferido: A, conferido_em: '2026-12-26', vigiar: true,
+    excecoes: [{ origem: 'skills/teardown', commit: ANT, motivo: 'descontinuado na origem', vigiar: false }],
+    arquivos: [{ origem: 'skills/teardown', destino: 'ferramentas/teardown/LEIA-ME.md' }, { origem: 'skills/cor.md', destino: 'conhecimento/cor.md' }] }] };
+  const respT = { status: 200, body: { ahead_by: 1, commits: [], files: [{ filename: 'skills/teardown/a.js', status: 'removed', patch: 'NAO-MOSTRAR' }, { filename: 'skills/cor.md', status: 'modified', patch: '+cor nova' }] } };
+  const apiT = simular({
+    '/repos/dono/skills': { status: 200, body: { default_branch: 'main', license: { spdx_id: 'MIT' } } },
+    [`/repos/dono/skills/compare/${A}...main`]: respT, [`/repos/dono/skills/compare/${ANT}...main`]: respT, '/repos/dono/skills/releases?per_page=5': { status: 200, body: [] },
+  });
+  fs.rmSync(nov, { force: true });
+  r = roda(['--agora'], apiT, regT);
+  t = lerNov();
+  caso('b-4 vigia: origem com "vigiar": false na exceção sai do aviso; a outra do mesmo repositório continua', r.code === 0 && /skills\/cor\.md → /.test(t) && !/teardown/.test(t), t.slice(0, 600) || 'sem novidades.md');
+  r = roda(['--diff', 'dono/skills'], apiT, regT);
+  caso('b-4 vigia --diff: origem com "vigiar": false só é citada como fora do vigia, sem a mudança', r.code === 0 && /\+cor nova/.test(r.out) && !/NAO-MOSTRAR/.test(r.out) && /Fora do vigia: skills\/teardown \(descontinuado na origem\)/.test(r.out), r.out.slice(0, 600));
+
   // b-3: o commit da linha de crédito tem de ser o commit_usado (ou um commit anterior conferido, ou o de uma exceção do registro).
   if (validarCopia) {
     const alvo = 'conhecimento/seguranca/dependencias/source-aware-sast.md';

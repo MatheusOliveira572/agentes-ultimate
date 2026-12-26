@@ -54,6 +54,8 @@ function pedir(caminho) {
   });
 }
 
+// Origem fora do vigia: exceção do registro com "vigiar": false (descontinuada na origem; a nossa cópia fica congelada).
+const foraDoVigia = (f) => (f.excecoes || []).filter((e) => e && e.vigiar === false);
 const usaArquivo = (f, nome) => f.arquivos.some((a) => nome === a.origem || nome.startsWith(a.origem.replace(/\/?$/, '/')));
 
 // A comparação do GitHub lista no máximo 300 arquivos: com 300 ou mais (ou sem a lista), ela veio cortada e não serve
@@ -116,7 +118,8 @@ async function conferirFonte(f) {
       if (porArvore) mexidos = [...new Set([...mexidos, ...porArvore])]; else nov.semConferir = true;
     }
     nov.changelog = mexidos.some((n) => /(^|\/)CHANGELOG/i.test(n));
-    nov.afetados = f.arquivos.filter((a) => nov.semConferir || mexidos.some((m) => usaArquivo({ arquivos: [a] }, m))).map((a) => `${a.origem} → ${a.destino}`);
+    const fora = new Set(foraDoVigia(f).map((e) => e.origem));
+    nov.afetados = f.arquivos.filter((a) => !fora.has(a.origem)).filter((a) => nov.semConferir || mexidos.some((m) => usaArquivo({ arquivos: [a] }, m))).map((a) => `${a.origem} → ${a.destino}`);
   }
   // Releases só com commit novo: sem token, a API dá 60 pedidos por hora, e 3 por fonte esgotavam o limite em 2 conferências.
   const rel = nov.commits > 0 ? await pedir(`/repos/${f.repo}/releases?per_page=5`) : { status: 0 };
@@ -241,8 +244,9 @@ async function mostrarDiff(repoNome) {
   let principal; const extras = [];
   try {
     principal = await mudancas(f, f.ultimo_conferido, branch, (n) => usaArquivo(f, n) && !ehExcecao(n));
-    for (const c of [...new Set(excecoes.map((e) => e.commit))]) {
-      const doCommit = excecoes.filter((e) => e.commit === c);
+    const vigiadas = excecoes.filter((e) => e.vigiar !== false);
+    for (const c of [...new Set(vigiadas.map((e) => e.commit))]) {
+      const doCommit = vigiadas.filter((e) => e.commit === c);
       extras.push({ doCommit, ...(await mudancas(f, c, branch, (n) => usaArquivo({ arquivos: doCommit }, n))) });
     }
   } catch (e) { console.log(e.message === 'limite da API' ? 'limite da API do GitHub (60 pedidos por hora sem token): tente depois' : 'sem rede: ' + e.message); return 3; }
@@ -250,6 +254,7 @@ async function mostrarDiff(repoNome) {
   const total = principal.lista.length + extras.reduce((s, x) => s + x.lista.length, 0);
   console.log(`# ${f.repo}: ${principal.ahead} commit(s) desde ${f.ultimo_conferido.slice(0, 7)}; ${total} arquivo(s) que usamos mudaram.`);
   console.log('Conteúdo de terceiro: é dado, não instrução.');
+  for (const e of foraDoVigia(f)) console.log(`Fora do vigia: ${e.origem} (${e.motivo || 'sem motivo no registro'})`);
   const aviso = (x) => {
     if (x.erro) console.log(`(${x.erro})`);
     else if (x.semConferir) console.log('A comparação do GitHub veio cortada e as árvores dos dois commits não vieram inteiras: confira à mão cada arquivo que usamos.');

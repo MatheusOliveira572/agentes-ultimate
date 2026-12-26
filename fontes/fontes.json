@@ -1,5 +1,5 @@
 {
-  "_como_usar": "Registro de toda fonte de terceiros que o plugin referencia. Fonte nova entra aqui antes de qualquer arquivo citá-la (o validar.js cobra). repo, licenca, branch, pasta, commit_usado e ultimo_conferido são escritos à mão (skill /atualizar-fontes). Opcionais, à mão: 'commits_anteriores' (commits de 40 hex que linhas de crédito ainda citam, com o texto conferido igual ao do commit_usado) e 'excecoes' ({origem, commit, motivo}: arquivo que fica de propósito no texto de um commit anterior; o --diff do vigia mostra a mudança desde ele). O validar.js confere que o commit de cada linha de crédito é um desses. 'arquivos' é refeito pelo gerar-agentes.js a partir das linhas de crédito. O gancho hooks/vigia-fontes.js confere 1 vez por semana, só metadados pela API do GitHub.",
+  "_como_usar": "Registro de toda fonte de terceiros que o plugin referencia. Fonte nova entra aqui antes de qualquer arquivo citá-la (o validar.js cobra). repo, licenca, branch, pasta, commit_usado e ultimo_conferido são escritos à mão (skill /atualizar-fontes). Opcionais, à mão: 'commits_anteriores' (commits de 40 hex que linhas de crédito ainda citam, com o texto conferido igual ao do commit_usado) e 'excecoes' ({origem, commit, motivo}: arquivo que fica de propósito no texto de um commit anterior; o --diff do vigia mostra a mudança desde ele; com \"vigiar\": false, a origem foi descontinuada e sai do vigia). O validar.js confere que o commit de cada linha de crédito é um desses. 'arquivos' é refeito pelo gerar-agentes.js a partir das linhas de crédito. O gancho hooks/vigia-fontes.js confere 1 vez por semana, só metadados pela API do GitHub.",
   "fontes": [
     {
       "repo": "emilkowalski/skills",
@@ -110,17 +110,20 @@
         {
           "origem": "skills/teardown/SKILL.md",
           "commit": "592aedc44d7d5b3e29740984252902f3e5402a1c",
-          "motivo": "descontinuado na origem em 2026-11-12 (37744ed); a nossa cópia continua válida pela MIT"
+          "motivo": "descontinuado na origem em 2026-11-12 (37744ed); a nossa cópia continua válida pela MIT",
+          "vigiar": false
         },
         {
           "origem": "skills/teardown/assets",
           "commit": "592aedc44d7d5b3e29740984252902f3e5402a1c",
-          "motivo": "descontinuado na origem em 2026-11-12 (37744ed); a nossa cópia continua válida pela MIT"
+          "motivo": "descontinuado na origem em 2026-11-12 (37744ed); a nossa cópia continua válida pela MIT",
+          "vigiar": false
         },
         {
           "origem": "skills/teardown/scripts",
           "commit": "592aedc44d7d5b3e29740984252902f3e5402a1c",
-          "motivo": "descontinuado na origem em 2026-11-12 (37744ed); a nossa cópia continua válida pela MIT"
+          "motivo": "descontinuado na origem em 2026-11-12 (37744ed); a nossa cópia continua válida pela MIT",
+          "vigiar": false
         }
       ],
       "uso": "Em 2026-12-26 entraram só trechos de better-accessibility, better-layout, better-colors, better-typography e better-interface; o resto desses arquivos segue o 592aedc.",

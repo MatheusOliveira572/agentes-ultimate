@@ -27,7 +27,8 @@ O vigia se desliga com `"vigia_fontes": false` em `~/.claude/agentes-ultimate/co
    marcação "alterado por agentes-ultimate", roda `node scripts/gerar-agentes.js`, `node scripts/validar.js` e os testes, e atualiza
    em `fontes/fontes.json` o `commit_usado` (se trouxe conteúdo), o `ultimo_conferido` e o `conferido_em`, e a linha do `CREDITOS.md`.
    Arquivo que continua citando um commit anterior: o commit vai em `commits_anteriores` (texto igual ao novo) ou, se ficou
-   de propósito no texto antigo, em `excecoes` com origem e motivo (o `--diff` mostra a mudança desde ele).
+   de propósito no texto antigo, em `excecoes` com origem e motivo (o `--diff` mostra a mudança desde ele). Origem descontinuada: a
+   exceção leva também `"vigiar": false`, e ela sai do vigia.
 8. **Revisão** (`agentes-ultimate:revisor`): confere a mudança contra a proposta aprovada e a licença.
 9. Fonte conferida e **nada aprovado**: ainda assim atualize `ultimo_conferido` e `conferido_em` (a novidade foi vista), para o vigia
    parar de avisar, e rode `--agora` para refazer o `novidades.md`.
