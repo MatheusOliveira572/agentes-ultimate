@@ -6,7 +6,7 @@ const path = require('path');
 const { execSync, spawnSync } = require('child_process');
 
 module.exports = function testarTravas({ caso, tmp, hook, RAIZ }) {
-  const trava = (command, cwd, tool = 'Bash') => hook('travas.js', { tool_name: tool, tool_input: { command }, cwd, hook_event_name: 'PreToolUse' });
+  const trava = (command, cwd, tool = 'Bash', maisEnv) => hook('travas.js', { tool_name: tool, tool_input: { command }, cwd, hook_event_name: 'PreToolUse' }, maisEnv);
   const pede = (x) => x.json && x.json.hookSpecificOutput && x.json.hookSpecificOutput.permissionDecision === 'ask';
   const git = (c, cwd) => execSync(c, { windowsHide: true, cwd, stdio: ['ignore', 'pipe', 'ignore'], encoding: 'utf8' });
   const AWS = 'AK' + 'IAZ7QK3LMN4PRS5TUV';
@@ -376,6 +376,35 @@ module.exports = function testarTravas({ caso, tmp, hook, RAIZ }) {
   const outroRepo = repo(); const wtOutro = path.join(tmp, 'wt-outro-' + (++n));
   git('git worktree add -q -b wt "' + wtOutro + '"', outroRepo);
   caso('0.8.0 worktree: worktree de repositório fora da sessão não conta', !naSessao(wtOutro, sessaoWt), wtOutro);
+  // ---- opção .claude/base/travas-sem-perguntar (usuário, 15/11): desligada por padrão; com ela, os bloqueios continuam ----
+  const semPerguntar = (p) => { fs.mkdirSync(path.join(p, '.claude', 'base'), { recursive: true }); fs.writeFileSync(path.join(p, '.claude', 'base', 'travas-sem-perguntar'), ''); return p; };
+  const calado = (x) => x.code === 0 && !pede(x);
+  const env = (p) => { fs.writeFileSync(path.join(p, '.env'), 'X=1\n'); git('git add -f .env', p); return p; };
+  const media = (p) => { fs.writeFileSync(path.join(p, 'm.js'), 'const senha = "Xk29fjw0' + 'Qpz81";\n'); git('git add m.js', p); return p; };
+  for (const [cmd, monta] of [['git push', (p) => p], ['npm publish', (p) => p], ['vercel --prod', (p) => p], ['X=1 git commit -m x', (p) => p], ['git commit -m x', media]]) {
+    const p = monta(repo());
+    const sem = trava(cmd, p); const com = trava(cmd, semPerguntar(p));
+    caso(`0.9.0 sem perguntar: "${cmd}" (${monta === media ? 'média certeza' : 'limpo'}) pergunta sem o arquivo e não pergunta com ele`, sem.code === 0 && pede(sem) && calado(com), `sem: ${sem.code} ${sem.out} com: ${com.code} ${com.out} ${com.err}`);
+  }
+  for (const [nome, cmd, monta, arq] of [
+    ['segredo no commit', 'git commit -m x', prep, 'a.js'],
+    ['segredo no push', 'git push', (p) => { prep(p); git('git commit -q -m s', p); return p; }, 'a.js'],
+    ['arquivo sensível', 'git commit -m x', env, '.env'],
+    ['segredo em forma incerta', 'X=1 git commit -m x', prep, 'a.js'],
+  ]) {
+    const x = trava(cmd, semPerguntar(monta(repo())));
+    caso(`0.9.0 sem perguntar: ${nome} continua bloqueado com o arquivo`, x.code === 2 && x.err.includes(arq) && !x.err.includes('IAZ7QK3'), `code ${x.code} ${x.err} ${x.out}`);
+  }
+  const hd = trava("cat > a.js <<'EOF'\nconst r = /\\d/;\nEOF", semPerguntar(repo()));
+  caso('0.9.0 sem perguntar: heredoc com barra invertida continua bloqueado', hd.code === 2 && /heredoc/.test(hd.err), `code ${hd.code} ${hd.err}`);
+  const naoLido = trava('X=1 git commit -m x', semPerguntar(repo()));
+  caso('0.9.0 sem perguntar: o que não foi conferido vira aviso, não silêncio', calado(naoLido) && /não dá para ler com certeza/.test((naoLido.json || {}).systemMessage || ''), naoLido.out);
+  const proj = repo(); const terceiro = semPerguntar(repo());
+  const deOutro = trava('git push', terceiro, 'Bash', { CLAUDE_PROJECT_DIR: proj });
+  semPerguntar(proj); fs.mkdirSync(path.join(proj, 'sub'));
+  const daSub = trava('git push', path.join(proj, 'sub'), 'Bash', { CLAUDE_PROJECT_DIR: proj });
+  caso('0.9.0 sem perguntar: vale o arquivo do projeto, não o de outra pasta em que a sessão entrou', pede(deOutro), deOutro.out);
+  caso('0.9.0 sem perguntar: vale também com a sessão numa subpasta do projeto', calado(daSub), daSub.out);
   // ---- b-4: a bateria roda com AGENTES_ULTIMATE_SEM_PASTA=1 no ambiente ----
   caso('0.8.0 b-4 bateria: tira AGENTES_ULTIMATE_SEM_PASTA do ambiente dos ganchos', !('AGENTES_ULTIMATE_SEM_PASTA' in process.env), 'variável herdada');
 };

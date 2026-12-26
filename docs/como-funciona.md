@@ -79,6 +79,7 @@ defeito que você achou ─► regra automática no verificador do projeto (prov
 | leitura que passa de 7 s, ou erro nela | pergunta; nunca libera calado |
 | depois de Bash ou PowerShell, se o HEAD mudou (`hooks/trava-depois.js`) | lê o commit novo e, com segredo, avisa com a instrução de desfazer antes do push |
 | heredoc gravando script com barra invertida | bloqueia (o arquivo sairia estragado) |
+| arquivo `.claude/base/travas-sem-perguntar` na pasta do projeto (opção, desligada por padrão) | o que perguntaria, inclusive publicar, passa sem pergunta; o que não foi conferido vira aviso; os bloqueios acima continuam. Em repositório de terceiro, confira se ele não veio junto |
 
 A trava nunca executa texto do comando (`hooks/leitor-segredos.js`: só o git, sem shell, em processo filho com prazo) e não roda git que
 leia a pasta de trabalho de outro repositório antes da sua permissão: a configuração dele poderia executar programa. A tabela de formas está em `scripts/testar-travas-formas.js`.

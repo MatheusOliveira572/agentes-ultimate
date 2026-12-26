@@ -6,9 +6,13 @@
 //   - a palavra commit em qualquer outra forma → lê o que já está preparado e pergunta, sem adivinhar;
 //   - push → lê os commits que ainda não foram para o remoto (última barreira) e sempre pede confirmação;
 //   - leitura em processo filho, com prazo: estourou, pergunta; nunca libera calado.
+//   - com .claude/base/travas-sem-perguntar na pasta do projeto (opção, desligada por padrão), o que perguntaria passa: o que
+//     não foi conferido vira aviso, e os bloqueios continuam sempre.
 // Depois do comando, hooks/trava-depois.js lê o commit novo. Esta trava nunca executa texto do comando.
 // Saída 2 + stderr = bloqueio com o motivo. A mensagem diz arquivo:linha e o tipo, nunca o valor.
 'use strict';
+const fs = require('fs');
+const path = require('path');
 const { lerComando, pastasCitadas, naSessao } = require('./trava-comando');
 const { lerComPrazo } = require('./leitor-segredos');
 
@@ -18,7 +22,15 @@ const OUTRO_PUBLICA = /\bgh\b[^\n;&|]*\s--push\b|\bgh\s+repo\s+create\b|\b(?:npm
 const PUBLICAR = 'publicar é visível a outros. Confirme que quer enviar agora. Se for um lançamento ou abrir para mais gente, rodou o /checklist-lancamento?';
 const curta = (l) => l.join('\n  ');
 const bloquear = (msg) => { process.stderr.write(msg + '\n'); process.exit(2); };
+// Pasta do projeto: a que o Claude Code informa ao gancho; sem ela, a da sessão. Uma pasta visitada com cd não liga a opção.
+let sessao = process.cwd();
+const semPerguntar = () => fs.existsSync(path.join(process.env.CLAUDE_PROJECT_DIR || sessao, '.claude', 'base', 'travas-sem-perguntar'));
 const sair = (pede) => {
+  if (pede.length && semPerguntar()) {
+    const avisos = pede.filter((m) => m !== PUBLICAR);
+    if (avisos.length) process.stdout.write(JSON.stringify({ systemMessage: 'agentes-ultimate (travas-sem-perguntar): passou sem pergunta. ' + avisos.join('\n') }));
+    process.exit(0);
+  }
   if (pede.length) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask', permissionDecisionReason: 'agentes-ultimate: ' + pede.join('\n') } }));
   process.exit(0);
 };
@@ -26,6 +38,7 @@ const sair = (pede) => {
 function decidir(d) {
   const cmd = String((d.tool_input || {}).command || '');
   const cwd = d.cwd || process.cwd();
+  sessao = cwd;
   if (/<<-?\s*['"]?\w+['"]?/.test(cmd) && />>?\s*["']?[^\s"'|;&]+\.(js|cjs|mjs|ps1|py|sh)\b/.test(cmd) && cmd.includes('\\')) {
     bloquear('agentes-ultimate: script com barra invertida não se grava por heredoc (o arquivo sai estragado). Use a ferramenta de escrita de arquivo e rode com o interpretador.');
   }

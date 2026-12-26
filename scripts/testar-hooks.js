@@ -15,10 +15,11 @@ const proj = path.join(tmp, 'projeto');
 fs.mkdirSync(casa); fs.mkdirSync(proj);
 // A variável desliga a pasta do projeto: herdada do ambiente, os casos que esperam a memória falhariam (b-4).
 delete process.env.AGENTES_ULTIMATE_SEM_PASTA;
+delete process.env.CLAUDE_PROJECT_DIR; // a pasta do projeto de quem roda a bateria não decide os casos das travas
 const env = { ...process.env, HOME: casa, USERPROFILE: casa };
 
-function hook(script, dados) {
-  const r = spawnSync(process.execPath, [path.join(RAIZ, 'hooks', script)], { windowsHide: true, input: JSON.stringify(dados), env, encoding: 'utf8' });
+function hook(script, dados, maisEnv) {
+  const r = spawnSync(process.execPath, [path.join(RAIZ, 'hooks', script)], { windowsHide: true, input: JSON.stringify(dados), env: { ...env, ...maisEnv }, encoding: 'utf8' });
   let json = null; try { json = JSON.parse(r.stdout || 'null'); } catch (e) { /* texto */ }
   return { code: r.status, out: r.stdout, err: r.stderr, json };
 }
