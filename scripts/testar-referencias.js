@@ -101,6 +101,14 @@ module.exports = function testarReferencias({ caso, validarCopia, tmp, RAIZ, hoo
   g1 = rodaGP(pastaGP({ 'package.json': '{"packageManager":"pnpm@10.1.0+sha512.0a1B"}' }));
   caso('0.9.0 gerenciador-pacotes: a versão válida continua aparecendo', /packageManager: pnpm@10\.1\.0\+sha512\.0a1B\)/.test(g1.out), g1.out);
 
+  // Portões da correção de segurança: a origem (strix @1435efc) retirou os três; no nosso eles ficam (rv26, b-3).
+  const fixV = semQuebra(lerRef('seguranca', 'metodo', 'fix-verification.md'));
+  for (const [nome, re] of [
+    ['refazer o ataque', /\*\*2\. Security closure\.\*\* Re-run the original PoC against the patched code\./],
+    ['revisão de contorno', /\*\*3\. Bypass review\.\*\* Re-read the finding and the diff \*without\*.*Try at least one alternate malicious input class/],
+    ['o teste falha sem a correção', /confirm the check would \*\*fail if the security change were removed\*\*/],
+  ]) caso(`0.9.0 fix-verification: o portão "${nome}" está no texto`, re.test(fixV), 'portão sumiu ou mudou');
+
   // Movimento: a exceção mora num lugar só, cobre o acordeão aprovado (F6) e as outras regras apontam para ela (rv26, M-1).
   caso('0.9.0 movimento: a exceção cobre o F6 (grid-template-rows)', /\*\*Exceções:\*\*[^;]*`grid-template-rows`/.test(semQuebra(lerRef('design', 'movimento', 'INDICE.md'))), 'exceção não cobre o F6');
   for (const [pasta, arq, vezes] of [['design', 'nivel-hd.md', 2], ['design', 'mundos/INDICE.md', 1], ['design', 'impressionar.md', 1], ['engenharia', 'desempenho-web.md', 1], ['engenharia', 'interface-web.md', 1]]) {

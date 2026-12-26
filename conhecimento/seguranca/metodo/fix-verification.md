@@ -99,8 +99,10 @@ proving nothing.
 - It closes your specific payload but not the input class.
 - It sanitizes at the wrong layer — after the value was already used, or
   in a helper that other callers bypass.
-- It relies on a caller passing the right flag, or on a config the
-  operator has to set.
+- It relies on a caller passing the right flag, or on a config that leaves
+  the hole open, without a word, while nobody has set it. A one-time step
+  you name is different: see "Needs a step from the operator" in
+  `fix-verification-cobertura.md`.
 - It fails open: the new check sits inside a `try`/`except` that swallows
   the failure, or returns "allowed" on error.
 - It weakens authentication, authorization, tenant isolation, input
@@ -108,8 +110,9 @@ proving nothing.
   do this.
 - It silently accepts, truncates, or reinterprets unsafe state instead of
   rejecting it.
-- It drags in unrelated refactors, sibling findings, or architectural
-  redesign.
+- It drags in unrelated refactors, a different finding, or architectural
+  redesign. A sibling path with the same flaw is not a different finding:
+  it is on the coverage list and is fixed too.
 - It edits a migration that has already shipped. A schema change goes in a
   new migration.
 - It replaces the repository's existing helper or the platform's standard

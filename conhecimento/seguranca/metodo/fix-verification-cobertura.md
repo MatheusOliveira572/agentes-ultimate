@@ -84,6 +84,16 @@ decides whether the patch goes ahead.
   it behind a switch does not help: off, the finding is still open; on,
   every caller that was not updated stops working.
 
+In that last class, a part of the fix may still refuse only the attacker:
+scope a write to the records of the identity the request already carries,
+stop returning data the caller has no claim to, reject an identifier that
+was never issued. That part can go alone only if no other path to the same
+operation stays unsafe. The first line of the PR text then says that it
+closes that part only and names what stays open, and the report carries the
+plan for the rest: what each caller would have to send, the order in which
+the two sides are deployed, and the questions only the owner can answer. If
+no part refuses only the attacker, withhold the patch.
+
 If you cannot tell which class a change is in, treat it as "a legitimate
 caller must change". A requirement placed on a caller whose code you
 cannot read is always in that class.
