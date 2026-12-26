@@ -1,6 +1,21 @@
 # Mudanças
 
-## Depois da 0.8.0 (sem versão ainda)
+## 0.9.0 · 2026-12-26
+- **Fontes de terceiros, 26/12** (`docs/fontes-2026-12-26.md`): 20 trechos aprovados de emilkowalski, jakubkrehel, context7,
+  strix, ECC e impeccable. Referência nova: `seguranca/metodo/fix-verification-cobertura.md` (caminhos irmãos, quem usa o código
+  hoje, fatos de fora). Os portões que o strix retirou (refazer o ataque, revisão de contorno, "o teste falha sem a correção")
+  ficam, agora com teste.
+- **Fontes de terceiros, 11/11** (`docs/fontes-2026-11-11.md`): escala de CVE de 3 vereditos, IDOR, deriva de identidade de
+  e-mail e "opengrep (ou semgrep)", do strix; exemplo de ID, do context7. O vigia confere arquivo por arquivo quando a comparação
+  do GitHub vem cortada (300 arquivos), e o `validar.js` confere o commit de cada linha de crédito contra o registro.
+- **Vigia:** origem descontinuada sai do vigia com `"vigiar": false` na exceção do registro (o `teardown` do jakubkrehel).
+- **Travas, opção nova (usuário, 15/11), desligada por padrão:** com `.claude/base/travas-sem-perguntar` na pasta do projeto, a
+  trava não pergunta (nem para publicar); o que não foi conferido vira aviso, e os bloqueios de segredo, de arquivo sensível e de
+  heredoc com barra continuam sempre.
+- **Movimento:** a exceção ao "só `transform` e `opacity`" cobre o acordeão F6 (`grid-template-rows`), e as outras cinco
+  referências com a regra apontam para ela.
+- **`gerenciador-pacotes.js`:** nome herdado de objeto não vale como gerenciador, `npm-shrinkwrap.json` conta como npm, e o valor
+  de `packageManager` não sai mais cru (uma quebra de linha escrevia texto de terceiro na saída).
 - **Trava de commit: worktree fora da pasta da sessão conta como da sessão** (usuário, 15/11) quando é worktree de um
   repositório da sessão, provado só lendo arquivos (`.git` → `<sessão>/.git/worktrees/<nome>` e a volta pelo `gitdir`),
   sem rodar git na pasta. Cópia do `.git` sem a volta e worktree de outro repositório continuam perguntando.
