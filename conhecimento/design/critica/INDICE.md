@@ -41,7 +41,9 @@ Diga sempre o que foi varrido (arquivos, páginas e larguras): o detector não j
 4. **O que funciona** (obrigatório: o que manter).
 5. **Problemas prioritários:** os 3 a 5 de maior impacto, em ordem, cada um com **[P0–P3]**, o quê, por que importa, a
    correção concreta e qual arquivo de referência ajuda (`../polimento.md`, `../cor/INDICE.md`...). **Todos os outros
-   achados vêm em lista curta, também com P0–P3:** nenhum é cortado nem juntado a outro.
+   achados vêm em lista curta, também com P0–P3:** nenhum é cortado. A mesma
+   correção em vários lugares é um item só, com cada lugar nomeado (item 7 de `../revisao-tela.md`); correções diferentes
+   não se juntam.
    | P0 bloqueante (impede a tarefa: corrigir já) | P1 grave (dificulta muito: antes de publicar) | P2 menor (incomoda,
    tem contorno: próximo passe) | P3 acabamento (quando der) |
 6. **Alertas por persona:** 2–3 personas escolhidas pelo tipo de tela (`heuristicas.md`), cada uma com o que quebrou para
