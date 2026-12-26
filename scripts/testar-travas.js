@@ -395,6 +395,11 @@ module.exports = function testarTravas({ caso, tmp, hook, RAIZ }) {
     const x = trava(cmd, semPerguntar(monta(repo())));
     caso(`0.9.0 sem perguntar: ${nome} continua bloqueado com o arquivo`, x.code === 2 && x.err.includes(arq) && !x.err.includes('IAZ7QK3'), `code ${x.code} ${x.err} ${x.out}`);
   }
+  // Nome sensível em commit já feito: sem a opção pergunta; com ela não há pergunta, então bloqueia e diz o que fazer.
+  const pEnv = env(repo()); git('git commit -q -m env', pEnv);
+  const envSem = trava('git push', pEnv); const envCom = trava('git push', semPerguntar(pEnv));
+  caso('0.9.0 sem perguntar: push com arquivo de nome sensível em commit já feito continua perguntando sem o arquivo', envSem.code === 0 && pede(envSem) && envSem.out.includes('.env'), `code ${envSem.code} ${envSem.out} ${envSem.err}`);
+  caso('0.9.0 sem perguntar: o mesmo push é bloqueado com o arquivo, e a mensagem diz o que fazer', envCom.code === 2 && envCom.err.includes('.env') && /git reset --soft/.test(envCom.err) && /\.gitignore/.test(envCom.err), `code ${envCom.code} ${envCom.out} ${envCom.err}`);
   const hd = trava("cat > a.js <<'EOF'\nconst r = /\\d/;\nEOF", semPerguntar(repo()));
   caso('0.9.0 sem perguntar: heredoc com barra invertida continua bloqueado', hd.code === 2 && /heredoc/.test(hd.err), `code ${hd.code} ${hd.err}`);
   const naoLido = trava('X=1 git commit -m x', semPerguntar(repo()));

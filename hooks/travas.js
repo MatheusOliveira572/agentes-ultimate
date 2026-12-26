@@ -7,7 +7,7 @@
 //   - push → lê os commits que ainda não foram para o remoto (última barreira) e sempre pede confirmação;
 //   - leitura em processo filho, com prazo: estourou, pergunta; nunca libera calado.
 //   - com .claude/base/travas-sem-perguntar na pasta do projeto (opção, desligada por padrão), o que perguntaria passa: o que
-//     não foi conferido vira aviso, e os bloqueios continuam sempre.
+//     não foi conferido vira aviso, e os bloqueios continuam sempre. Push com arquivo de nome sensível, que perguntaria, bloqueia.
 // Depois do comando, hooks/trava-depois.js lê o commit novo. Esta trava nunca executa texto do comando.
 // Saída 2 + stderr = bloqueio com o motivo. A mensagem diz arquivo:linha e o tipo, nunca o valor.
 'use strict';
@@ -82,6 +82,11 @@ function decidir(d) {
     const soPush = pedidos.every((p) => p.tipo === 'naoEnviados');
     if (r.ruins.length && !soPush) {
       bloquear(`agentes-ultimate: o commit levaria arquivo sensível para o git:\n  ${curta(r.ruins)}\nTire do commit (\`git restore --staged <arquivo>\`, se já preparado) e ponha o padrão no .gitignore.`);
+    }
+    if (r.ruins.length && semPerguntar()) {
+      bloquear(`agentes-ultimate: os commits que vão sair têm arquivo sensível:\n  ${curta(r.ruins)}\n` +
+        'Apagar num commit novo não basta: ele continua no histórico. Desfaça os commits que ainda não saíram (`git reset --soft <último commit já enviado>`), tire o arquivo (`git restore --staged <arquivo>`), ponha o padrão no .gitignore e faça o commit de novo. ' +
+        'É para enviar mesmo assim? Quem decide é o usuário: sem o arquivo .claude/base/travas-sem-perguntar, a trava volta a perguntar.');
     }
     if (r.ruins.length) pede.push(`os commits que vão sair têm arquivo de nome sensível:\n  ${curta(r.ruins)}`);
     if (r.medios.length) pede.push(`parece haver um segredo (média certeza; o valor não é mostrado):\n  ${curta(r.medios)}\nConfirme só se for valor de exemplo ou de teste.`);

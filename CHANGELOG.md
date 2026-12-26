@@ -11,7 +11,7 @@
 - **Vigia:** origem descontinuada sai do vigia com `"vigiar": false` na exceção do registro (o `teardown` do jakubkrehel).
 - **Travas, opção nova (usuário, 15/11), desligada por padrão:** com `.claude/base/travas-sem-perguntar` na pasta do projeto, a
   trava não pergunta (nem para publicar); o que não foi conferido vira aviso, e os bloqueios de segredo, de arquivo sensível e de
-  heredoc com barra continuam sempre.
+  heredoc com barra continuam sempre. Push com arquivo de nome sensível em commit já feito bloqueia (sem a opção, pergunta).
 - **Movimento:** a exceção ao "só `transform` e `opacity`" cobre o acordeão F6 (`grid-template-rows`), e as outras cinco
   referências com a regra apontam para ela.
 - **`gerenciador-pacotes.js`:** nome herdado de objeto não vale como gerenciador, `npm-shrinkwrap.json` conta como npm, e o valor
