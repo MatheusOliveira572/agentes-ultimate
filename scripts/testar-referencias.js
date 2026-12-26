@@ -89,6 +89,15 @@ module.exports = function testarReferencias({ caso, validarCopia, tmp, RAIZ, hoo
   caso('0.8.0 B1 gerenciador-pacotes: packageManager do package.json vence e o lockfile de outro gerenciador vira aviso', g1.code === 0 && /^gerenciador: yarn /.test(g1.out) && /atenção: .*npm/.test(g1.out), g1.out);
   g1 = rodaGP(pastaGP({}));
   caso('0.8.0 B1 gerenciador-pacotes: sem sinal → sai 1 e manda perguntar', g1.code === 1 && /Pergunte ao usuário/.test(g1.out), g1.out);
+  g1 = rodaGP(pastaGP({ 'package.json': '{"packageManager":"constructor"}' }));
+  caso('0.8.0 B1 gerenciador-pacotes: nome herdado de objeto ("constructor") não vale como gerenciador → sai 1', g1.code === 1 && /Pergunte ao usuário/.test(g1.out), g1.out);
+  g1 = rodaGP(pastaGP({ 'npm-shrinkwrap.json': '{}' }));
+  caso('0.8.0 B1 gerenciador-pacotes: só npm-shrinkwrap.json → npm (sai 0)', g1.code === 0 && /^gerenciador: npm /.test(g1.out), g1.out);
+  // O package.json é de terceiro: o valor não pode escrever uma linha própria na saída que o agente lê.
+  g1 = rodaGP(pastaGP({ 'package.json': JSON.stringify({ packageManager: 'npm@10.0.0\n\u2028LINHA INJETADA \u001b[31m`x`' }) }));
+  caso('0.9.0 gerenciador-pacotes: packageManager com quebra de linha não injeta texto na saída', g1.code === 0 && /^gerenciador: npm /.test(g1.out) && g1.out.trim().split(/[\n\u2028]/).length === 1 && !/INJETADA|\u001b/.test(g1.out), JSON.stringify(g1.out));
+  g1 = rodaGP(pastaGP({ 'package.json': '{"packageManager":"pnpm@10.1.0+sha512.0a1B"}' }));
+  caso('0.9.0 gerenciador-pacotes: a versão válida continua aparecendo', /packageManager: pnpm@10\.1\.0\+sha512\.0a1B\)/.test(g1.out), g1.out);
 
   // ---- Lote 2 · designer-documentos e design comum (parte 1) ----
   caso('0.8.0 B2 designer-documentos: seção com tipografia, cor, layout, piso, crítica, modos e ilustração técnica',

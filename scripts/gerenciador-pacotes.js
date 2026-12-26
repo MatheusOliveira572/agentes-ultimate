@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Adaptado de affaan-m/ECC/scripts/lib/package-manager.js @b38be6a (detectFromPackageJson, detectFromLockFile),
+// Adaptado de affaan-m/ECC/scripts/lib/package-manager.js @88e768f (detectFromPackageJson, detectFromLockFile),
 // © 2026 Affaan Mustafa, MIT. Alterações: só a detecção (sem gravar configuração nem rodar nada), saída em português,
-// conflito de lockfiles avisado; alterado por agentes-ultimate. Licença em terceiros/affaan-m-ECC/.
+// conflito de lockfiles avisado; em 2026-12-26 entrou do 88e768f só a recusa de nome herdado e o npm-shrinkwrap.json, o
+// resto segue o b38be6a; alterado por agentes-ultimate. Licença em terceiros/affaan-m-ECC/.
 //
 // Diz qual gerenciador de pacotes o projeto usa, para o agente rodar os comandos certos (npm, pnpm, yarn ou bun).
 //   node scripts/gerenciador-pacotes.js [pasta]       (padrão: a pasta atual)
@@ -14,14 +15,20 @@ const GERENCIADORES = {
   pnpm: { lock: ['pnpm-lock.yaml'], instalar: 'pnpm install', rodar: 'pnpm', executar: 'pnpm dlx', testar: 'pnpm test' },
   bun: { lock: ['bun.lock', 'bun.lockb'], instalar: 'bun install', rodar: 'bun run', executar: 'bunx', testar: 'bun test' },
   yarn: { lock: ['yarn.lock'], instalar: 'yarn', rodar: 'yarn', executar: 'yarn dlx', testar: 'yarn test' },
-  npm: { lock: ['package-lock.json'], instalar: 'npm install', rodar: 'npm run', executar: 'npx', testar: 'npm test' },
+  npm: { lock: ['package-lock.json', 'npm-shrinkwrap.json'], instalar: 'npm install', rodar: 'npm run', executar: 'npx', testar: 'npm test' },
 };
 
 function detectar(pasta) {
   try {
     const pkg = JSON.parse(fs.readFileSync(path.join(pasta, 'package.json'), 'utf8'));
-    const nome = String(pkg.packageManager || '').split('@')[0];
-    if (GERENCIADORES[nome]) return { nome, fonte: `package.json (packageManager: ${pkg.packageManager})`, locks: locksDe(pasta) };
+    const valor = String(pkg.packageManager || '');
+    const nome = valor.split('@')[0];
+    // Só nome próprio da tabela: "constructor" e outros herdados de Object não são gerenciador.
+    if (Object.prototype.hasOwnProperty.call(GERENCIADORES, nome)) {
+      // O valor é de terceiro e vai para a saída que o agente lê: só nome@versão numa linha, nunca o texto cru.
+      const legivel = /^[a-z]+(@[\w.+-]{1,200})?$/.test(valor) ? valor : `${nome}, versão ilegível`;
+      return { nome, fonte: `package.json (packageManager: ${legivel})`, locks: locksDe(pasta) };
+    }
   } catch (e) { /* sem package.json ou inválido */ }
   const locks = locksDe(pasta);
   if (locks.length) return { nome: locks[0].nome, fonte: `lockfile ${locks[0].arquivo}`, locks };
