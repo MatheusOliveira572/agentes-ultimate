@@ -206,6 +206,14 @@ context7, 21st, strix, semgrep, Chrome DevTools MCP e o detector de interface s�
   `.claude/base/config.json` (o projeto vence, inclusive com `false`): o orquestrador passa a escolher modelo e esforço
   de cada agente pela tarefa, pela tabela da skill `ultimate` §1b (revisão nunca abaixo de opus/high). Vale também
   `"true"`/`"false"` em texto. Sem a chave, nada muda.
+- `"travas_sem_perguntar": ["/caminho/do/projeto"]`, só em `~/.claude/agentes-ultimate/config.json`: nos projetos da lista (caminho
+  real, inteiro, sem atalho), as travas não perguntam. `git push` sozinho, lido por inteiro e limpo, passa direto. **O que não deu
+  para conferir por inteiro não sai:** commit e push juntos em forma que a trava não lê com certeza, pasta fora do projeto, leitura
+  que passa do prazo ou do tamanho, `npm publish`, `npm run deploy` e `gh ... --push` são recusados, com a instrução de refazer (ou
+  de você enviar no seu terminal). Também não sai o que parece segredo nem arquivo de nome sensível. Commit sozinho em forma
+  incerta segue com aviso, porque o push seguinte lê os commits. Deploy de produção (`vercel --prod`, `netlify --prod`) passa sem
+  leitura nenhuma. Desligada por padrão; arquivo dentro do repositório não liga. Os limites conhecidos das travas (abaixo, em
+  "Privacidade e segurança") valem do mesmo jeito.
 
 ## Vigia das fontes de terceiros
 
@@ -232,7 +240,8 @@ cria memória na sua pasta de usuário nem na raiz do disco.
   minúscula ou no começo da frase ainda pode ficar.
 - Execuções, revisões e defeitos ficam em `~/.claude/agentes-ultimate/*.jsonl` só com metadados (agente, tipo de
   tarefa, minutos, contagens, código anônimo do projeto); o texto de um defeito fica só no projeto.
-- Publicar (`git push`, `npm publish`, deploy de produção) sempre pede confirmação e lembra o `/checklist-lancamento`.
+- Publicar (`git push`, `npm publish`, deploy de produção) pede confirmação e lembra o `/checklist-lancamento`, a não ser que você
+  ligue a opção `travas_sem_perguntar` para o projeto (ver "Configuração").
 - Commit de `.env`, chaves e dos padrões de `sensiveis.txt` é bloqueado. O conteúdo também é lido: segredo em formato conhecido
   (chave privada, chaves de nuvem, do GitHub e de IA, texto de conexão com senha) bloqueia; o que só parece segredo pergunta. A
   mensagem diz o arquivo e a linha, nunca o valor. São 3 barreiras: **antes do comando** (a forma comum de commit é lida; outra forma
