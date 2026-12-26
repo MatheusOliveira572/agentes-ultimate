@@ -19,7 +19,7 @@ técnico também precisa de borda fina, sombra em camadas e números tabulares.
    atual**; ease-in-out não representa a velocidade inicial. Movimento nunca é o único meio de informar (HIG).
 4. **Mola em CSS por `linear()` amostrada** (MDN): 30 a 60 pontos, gerada por script a partir dos **mesmos** parâmetros da mola
    do JS (`<plugin>/modelos/mola-linear.js`). Uma família de molas por produto, nunca curva de olho.
-5. **Animar só `transform` e `opacity`** (web.dev); `will-change` só no que vai mudar.
+5. **Animar só `transform` e `opacity`** (web.dev; exceções em `design/movimento/INDICE.md`); `will-change` só no que vai mudar.
 6. **Continuidade de objeto:** o mesmo elemento atravessa a mudança (no WebGL, o mesmo objeto; entre estados do DOM,
    `view-transition-name` único). Limites (MDN, Chrome): uma transição por vez; entre páginas só na mesma origem; o Firefox não
    faz entre páginas. Sempre com plano B sem a transição.
@@ -84,7 +84,7 @@ técnico também precisa de borda fina, sombra em camadas e números tabulares.
 7. **Imagem de conteúdo sem foto de terceiros:** renderizar por shader próprio, **uma vez**, em WebP, com a origem escrita na
    tela (o navegador sem interface leva ~40 s para compilar um shader assim ao vivo).
 8. **Verificação:** capturas a 2×; tiras com `getAnimations()` pausadas (sem as animações por rolagem); só `transform` e
-   `opacity` animados (sem contar as animações `-ua-` do próprio navegador na View Transition); `linear()` com 30 ou mais
+   `opacity` animados (exceções em `design/movimento/INDICE.md`; sem contar as animações `-ua-` do próprio navegador na View Transition); `linear()` com 30 ou mais
    pontos; contraste sobre foto e vidro na **caixa das letras**, não no retângulo do botão.
 
 ## 5. Critério de pronto (designers; o revisor confere)

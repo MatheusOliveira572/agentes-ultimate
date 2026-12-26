@@ -40,7 +40,7 @@ dizem o que fazer.
 
 ## Responsivo
 Celular primeiro; conferir em 320, 768, 1024 e 1440 px. Estados de carregamento sem salto de layout (esqueleto com o tamanho
-final); transição curta e só de `transform`/`opacity`.
+final); transição curta e só de `transform`/`opacity` (exceções em `design/movimento/INDICE.md`).
 
 ## Pronto quando
 Sem erro no console; tudo pelo Tab; leitor de tela entende estrutura e conteúdo; funciona nas 4 larguras; estados de

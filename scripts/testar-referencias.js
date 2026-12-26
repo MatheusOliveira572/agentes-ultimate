@@ -79,6 +79,8 @@ module.exports = function testarReferencias({ caso, validarCopia, tmp, RAIZ, hoo
     existe('modelos', 'quality-gate.mjs') && rodaQG('semgrep', { ...sgOk, results: [{ extra: { severity: 'HIGH' } }] }) === 1 && rodaQG('semgrep', sgOk) === 0 && rodaQG('semgrep', { ...sgOk, paths: { scanned: [] } }) === 2, 'saídas erradas');
   caso('0.8.0 B1 quality-gate: axe com violação séria sai 1; página de erro (file://) sai 2',
     existe('modelos', 'quality-gate.mjs') && rodaQG('axe', [{ url: 'http://localhost:3000/', violations: [{ impact: 'serious' }] }]) === 1 && rodaQG('axe', [{ url: 'file:///c:/erro.html', violations: [] }]) === 2, 'saídas erradas');
+  const lerRef = (...p) => fs.readFileSync(path.join(RAIZ, 'conhecimento', ...p), 'utf8');
+  const semQuebra = (t) => t.replace(/\s+/g, ' ');
   // T21 gerenciador de pacotes pelo lockfile ou pelo packageManager.
   const gp = path.join(RAIZ, 'scripts', 'gerenciador-pacotes.js');
   const pastaGP = (arqs) => { const d = fs.mkdtempSync(path.join(pastaEsp, 'gp-')); for (const [n, c] of Object.entries(arqs)) fs.writeFileSync(path.join(d, n), c); return d; };
@@ -98,6 +100,13 @@ module.exports = function testarReferencias({ caso, validarCopia, tmp, RAIZ, hoo
   caso('0.9.0 gerenciador-pacotes: packageManager com quebra de linha não injeta texto na saída', g1.code === 0 && /^gerenciador: npm /.test(g1.out) && g1.out.trim().split(/[\n\u2028]/).length === 1 && !/INJETADA|\u001b/.test(g1.out), JSON.stringify(g1.out));
   g1 = rodaGP(pastaGP({ 'package.json': '{"packageManager":"pnpm@10.1.0+sha512.0a1B"}' }));
   caso('0.9.0 gerenciador-pacotes: a versão válida continua aparecendo', /packageManager: pnpm@10\.1\.0\+sha512\.0a1B\)/.test(g1.out), g1.out);
+
+  // Movimento: a exceção mora num lugar só, cobre o acordeão aprovado (F6) e as outras regras apontam para ela (rv26, M-1).
+  caso('0.9.0 movimento: a exceção cobre o F6 (grid-template-rows)', /\*\*Exceções:\*\*[^;]*`grid-template-rows`/.test(semQuebra(lerRef('design', 'movimento', 'INDICE.md'))), 'exceção não cobre o F6');
+  for (const [pasta, arq, vezes] of [['design', 'nivel-hd.md', 2], ['design', 'mundos/INDICE.md', 1], ['design', 'impressionar.md', 1], ['engenharia', 'desempenho-web.md', 1], ['engenharia', 'interface-web.md', 1]]) {
+    const regras = semQuebra(lerRef(pasta, arq)).match(/`transform`(?: e |\/)`opacity`.{0,60}/g) || [];
+    caso(`0.9.0 movimento: ${pasta}/${arq} aponta para a exceção`, regras.length === vezes && regras.every((x) => x.includes('exceções em `design/movimento/INDICE.md`')), JSON.stringify(regras));
+  }
 
   // ---- Lote 2 · designer-documentos e design comum (parte 1) ----
   caso('0.8.0 B2 designer-documentos: seção com tipografia, cor, layout, piso, crítica, modos e ilustração técnica',

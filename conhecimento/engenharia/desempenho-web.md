@@ -35,7 +35,7 @@ o servidor (perfil, consultas, cache).
   métricas da fonte reserva ajustadas (`size-adjust`) contra o CLS; considere a fonte do sistema antes de qualquer outra.
 - **Rede:** estáticos com cache longo + nome com hash; HTTP/2 ou 3; pré-conexão às origens conhecidas; sem redirecionamento
   à toa.
-- **Renderização:** sem leitura e escrita de layout alternadas (layout forçado); animação só de `transform` e `opacity`;
+- **Renderização:** sem leitura e escrita de layout alternadas (layout forçado); animação só de `transform` e `opacity` (exceções em `design/movimento/INDICE.md`);
   lista longa virtualizada; `content-visibility: auto` com `contain-intrinsic-size` fora da tela; sem `unload` e sem
   `Cache-Control: no-store` no HTML (mantém o cache de voltar/avançar).
 

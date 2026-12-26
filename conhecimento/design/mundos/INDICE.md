@@ -50,7 +50,7 @@ acabamento): duração perceptual *d* e quique *q*; ω = 2π/*d*, ζ = 1 − *q*
   0.996, 0.997, 0.997, 0.998, 0.998, 0.999, 0.999, 1)`. Duração CSS = 1,48 × *d* (ex.: *d* 0,25 s → 370 ms;
   0,35 → 520 ms; 0,6 → 890 ms; 0,9 → 1330 ms).
 - Com quique, cada mundo traz a sua curva (Apple 0,15; retrô 0,1; lúdico 0,3). Quique acima de ~0,4 exagera em interface.
-- Em qualquer mundo: só `transform` e `opacity`; movimento reduzido troca deslocamento por esmaecer curto.
+- Em qualquer mundo: só `transform` e `opacity` (exceções em `design/movimento/INDICE.md`); movimento reduzido troca deslocamento por esmaecer curto.
 
 ## Licença das fontes citadas
 As fontes livres dos mundos foram conferidas em 2026-11-02: pasta `ofl/<família>/` com `OFL.txt` no repositório

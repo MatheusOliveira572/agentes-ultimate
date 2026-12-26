@@ -45,7 +45,8 @@
 - **Coesão:** painel profissional é seco e rápido; o lúdico pode quicar mais.
 
 ## Desempenho
-Prefira **`transform` e `opacity`** (pulam layout e pintura). **Exceções:** `clip-path` e a altura medida de acordeão;
+Prefira **`transform` e `opacity`** (pulam layout e pintura). **Exceções:** `clip-path` e a altura de acordeão, por
+`grid-template-rows` de 0fr a 1fr (o F6 de `../sites-premium/efeitos/repeticao-e-micro.md`) ou por altura medida;
 fora delas, nada de animar `height`, `width`, `top`, `left`, `margin` ou `padding`. Não mova filhos por variável de CSS no pai (recalcula todos);
 `transform` direto no elemento. Em Motion, os atalhos `x`/`y`/`scale`/`rotate` têm aceleração de hardware a partir da versão 14.2;
 antes dela, rodam na thread principal: atualize ou use a string completa de `transform`. Animações de layout

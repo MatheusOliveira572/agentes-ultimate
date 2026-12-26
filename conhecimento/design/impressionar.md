@@ -47,7 +47,7 @@ orquestrador), nunca para os outros. Apple / Liquid Glass é um mundo entre os o
 
 ## Nível universal (vale em todo mundo)
 O nível HD é a mesma exigência em qualquer estilo: objeto real quando houver objeto, mola única (CSS em `linear()` gerado
-por script), só `transform` e `opacity`, continuidade do objeto, provas a 2× e tiras de quadros por relógio controlado.
+por script), só `transform` e `opacity` (exceções em `design/movimento/INDICE.md`), continuidade do objeto, provas a 2× e tiras de quadros por relógio controlado.
 Regras (só itens ABERTA da pesquisa), o que ainda está a validar, método, verificação e critério: `nivel-hd.md`. Modelos:
 `<plugin>/modelos/mola-linear.js` e `<plugin>/modelos/tiras/`.
 
