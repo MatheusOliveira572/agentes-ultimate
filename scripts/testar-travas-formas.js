@@ -223,4 +223,4 @@ if (require.main === module) {
   console.log(`formas: ${res.length} rodadas, ${res.filter((x) => x.levou).length} com segredo no commit, ${semPergunta} sem pergunta nem limite declarado, ${res.filter((x) => !x.ok).length} furo(s); simples: ${simples.length}, ${simples.filter((x) => !x.ok).length} falso(s) positivo(s); ${Math.round((Date.now() - t0) / 1000)} s`);
   process.exit(res.some((x) => !x.ok) || simples.some((x) => !x.ok) ? 1 : 0);
 }
-module.exports = { rodarTabela, rodarSimples };
+module.exports = { rodarTabela, rodarSimples, achaBash };

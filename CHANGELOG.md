@@ -9,9 +9,11 @@
   e-mail e "opengrep (ou semgrep)", do strix; exemplo de ID, do context7. O vigia confere arquivo por arquivo quando a comparação
   do GitHub vem cortada (300 arquivos), e o `validar.js` confere o commit de cada linha de crédito contra o registro.
 - **Vigia:** origem descontinuada sai do vigia com `"vigiar": false` na exceção do registro (o `teardown` do jakubkrehel).
-- **Travas, opção nova (usuário, 15/11), desligada por padrão:** com `.claude/base/travas-sem-perguntar` na pasta do projeto, a
-  trava não pergunta (nem para publicar); o que não foi conferido vira aviso, e os bloqueios de segredo, de arquivo sensível e de
-  heredoc com barra continuam sempre. Push com arquivo de nome sensível em commit já feito bloqueia (sem a opção, pergunta).
+- **Travas, opção nova (usuário, 15/11), desligada por padrão:** `"travas_sem_perguntar"`, com a lista de projetos, em
+  `~/.claude/agentes-ultimate/config.json`. A trava não pergunta: push lido por inteiro e limpo passa; publicação que não deu para
+  conferir por inteiro (junto de um commit em forma incerta, pasta fora do projeto, `npm publish`, prazo ou tamanho estourado) é
+  bloqueada e diz como refazer; commit sozinho em forma incerta segue com aviso. Os bloqueios de segredo, de arquivo sensível e de
+  heredoc com barra continuam. Nada dentro de um repositório liga a opção. Desligada, a trava responde como antes.
 - **Movimento:** a exceção ao "só `transform` e `opacity`" cobre o acordeão F6 (`grid-template-rows`), e as outras cinco
   referências com a regra apontam para ela.
 - **`gerenciador-pacotes.js`:** nome herdado de objeto não vale como gerenciador, `npm-shrinkwrap.json` conta como npm, e o valor

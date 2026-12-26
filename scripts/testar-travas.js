@@ -376,40 +376,147 @@ module.exports = function testarTravas({ caso, tmp, hook, RAIZ }) {
   const outroRepo = repo(); const wtOutro = path.join(tmp, 'wt-outro-' + (++n));
   git('git worktree add -q -b wt "' + wtOutro + '"', outroRepo);
   caso('0.8.0 worktree: worktree de repositório fora da sessão não conta', !naSessao(wtOutro, sessaoWt), wtOutro);
-  // ---- opção .claude/base/travas-sem-perguntar (usuário, 15/11): desligada por padrão; com ela, os bloqueios continuam ----
-  const semPerguntar = (p) => { fs.mkdirSync(path.join(p, '.claude', 'base'), { recursive: true }); fs.writeFileSync(path.join(p, '.claude', 'base', 'travas-sem-perguntar'), ''); return p; };
+  // ---- opção "travas_sem_perguntar" na configuração do usuário: desligada por padrão; ligada, publicar ou é conferido por
+  // inteiro ou é bloqueado (rv26, A-2 e M-2). Casa temporária: a configuração de verdade nunca é tocada. ----
+  const casaOp = path.join(tmp, 'casa-opcao'); const cfgOp = path.join(casaOp, '.claude', 'agentes-ultimate', 'config.json');
+  fs.mkdirSync(path.dirname(cfgOp), { recursive: true });
+  const real = (p) => fs.realpathSync.native(p);
+  const lista = (v) => fs.writeFileSync(cfgOp, typeof v === 'string' ? v : JSON.stringify({ travas_sem_perguntar: v }));
+  const comOp = (cmd, cwd, extra, proj = cwd) => { lista([real(proj)]); return trava(cmd, cwd, 'Bash', { HOME: casaOp, USERPROFILE: casaOp, ...extra }); };
   const calado = (x) => x.code === 0 && !pede(x);
+  const mudo = (x) => x.code === 0 && !x.out;
+  const recusou = (x) => x.code === 2 && /Faça o commit num comando e o push em outro/.test(x.err) && !x.err.includes('IAZ7QK3');
   const env = (p) => { fs.writeFileSync(path.join(p, '.env'), 'X=1\n'); git('git add -f .env', p); return p; };
   const media = (p) => { fs.writeFileSync(path.join(p, 'm.js'), 'const senha = "Xk29fjw0' + 'Qpz81";\n'); git('git add m.js', p); return p; };
-  for (const [cmd, monta] of [['git push', (p) => p], ['npm publish', (p) => p], ['vercel --prod', (p) => p], ['X=1 git commit -m x', (p) => p], ['git commit -m x', media]]) {
-    const p = monta(repo());
-    const sem = trava(cmd, p); const com = trava(cmd, semPerguntar(p));
-    caso(`0.9.0 sem perguntar: "${cmd}" (${monta === media ? 'média certeza' : 'limpo'}) pergunta sem o arquivo e não pergunta com ele`, sem.code === 0 && pede(sem) && calado(com), `sem: ${sem.code} ${sem.out} com: ${com.code} ${com.out} ${com.err}`);
+  const igual = (p) => p;
+
+  // Conferido e limpo: pergunta sem a opção, passa mudo com ela. O que não publica segue com aviso.
+  for (const cmd of ['git push', 'vercel --prod', 'git add -A && git commit -m x && git push']) {
+    const p = repo(); if (/add/.test(cmd)) fs.writeFileSync(path.join(p, 'limpo.js'), 'base\nok\n');
+    const sem = trava(cmd, p); const com = comOp(cmd, p);
+    caso(`0.9.0 sem perguntar: "${cmd}" limpo pergunta sem a opção e passa mudo com ela`, sem.code === 0 && pede(sem) && mudo(com), `sem: ${sem.code} ${sem.out} com: ${com.code} ${com.out} ${com.err}`);
   }
+  for (const [cmd, monta] of [['X=1 git commit -m x', igual], ['git commit -m x', media]]) {
+    const p = monta(repo()); const sem = trava(cmd, p); const com = comOp(cmd, p);
+    caso(`0.9.0 sem perguntar: commit sozinho "${cmd}" pergunta sem a opção e segue com aviso com ela`, pede(sem) && calado(com) && /passou sem pergunta/.test((com.json || {}).systemMessage || ''), `sem: ${sem.out} com: ${com.code} ${com.out} ${com.err}`);
+  }
+  // Bloqueios de sempre, com a opção ligada.
   for (const [nome, cmd, monta, arq] of [
     ['segredo no commit', 'git commit -m x', prep, 'a.js'],
     ['segredo no push', 'git push', (p) => { prep(p); git('git commit -q -m s', p); return p; }, 'a.js'],
     ['arquivo sensível', 'git commit -m x', env, '.env'],
     ['segredo em forma incerta', 'X=1 git commit -m x', prep, 'a.js'],
   ]) {
-    const x = trava(cmd, semPerguntar(monta(repo())));
-    caso(`0.9.0 sem perguntar: ${nome} continua bloqueado com o arquivo`, x.code === 2 && x.err.includes(arq) && !x.err.includes('IAZ7QK3'), `code ${x.code} ${x.err} ${x.out}`);
+    const x = comOp(cmd, monta(repo()));
+    caso(`0.9.0 sem perguntar: ${nome} continua bloqueado com a opção`, x.code === 2 && x.err.includes(arq) && !x.err.includes('IAZ7QK3'), `code ${x.code} ${x.err} ${x.out}`);
   }
-  // Nome sensível em commit já feito: sem a opção pergunta; com ela não há pergunta, então bloqueia e diz o que fazer.
   const pEnv = env(repo()); git('git commit -q -m env', pEnv);
-  const envSem = trava('git push', pEnv); const envCom = trava('git push', semPerguntar(pEnv));
-  caso('0.9.0 sem perguntar: push com arquivo de nome sensível em commit já feito continua perguntando sem o arquivo', envSem.code === 0 && pede(envSem) && envSem.out.includes('.env'), `code ${envSem.code} ${envSem.out} ${envSem.err}`);
-  caso('0.9.0 sem perguntar: o mesmo push é bloqueado com o arquivo, e a mensagem diz o que fazer', envCom.code === 2 && envCom.err.includes('.env') && /git reset --soft/.test(envCom.err) && /\.gitignore/.test(envCom.err), `code ${envCom.code} ${envCom.out} ${envCom.err}`);
-  const hd = trava("cat > a.js <<'EOF'\nconst r = /\\d/;\nEOF", semPerguntar(repo()));
+  const envSem = trava('git push', pEnv); const envCom = comOp('git push', pEnv);
+  caso('0.9.0 sem perguntar: push com arquivo de nome sensível em commit já feito continua perguntando sem a opção', envSem.code === 0 && pede(envSem) && envSem.out.includes('.env'), `code ${envSem.code} ${envSem.out} ${envSem.err}`);
+  caso('0.9.0 sem perguntar: o mesmo push é bloqueado com a opção, e a mensagem diz o que fazer', envCom.code === 2 && envCom.err.includes('.env') && /git reset --soft/.test(envCom.err) && /\.gitignore/.test(envCom.err), `code ${envCom.code} ${envCom.out} ${envCom.err}`);
+  const hd = comOp("cat > a.js <<'EOF'\nconst r = /\\d/;\nEOF", repo());
   caso('0.9.0 sem perguntar: heredoc com barra invertida continua bloqueado', hd.code === 2 && /heredoc/.test(hd.err), `code ${hd.code} ${hd.err}`);
-  const naoLido = trava('X=1 git commit -m x', semPerguntar(repo()));
-  caso('0.9.0 sem perguntar: o que não foi conferido vira aviso, não silêncio', calado(naoLido) && /não dá para ler com certeza/.test((naoLido.json || {}).systemMessage || ''), naoLido.out);
-  const proj = repo(); const terceiro = semPerguntar(repo());
-  const deOutro = trava('git push', terceiro, 'Bash', { CLAUDE_PROJECT_DIR: proj });
-  semPerguntar(proj); fs.mkdirSync(path.join(proj, 'sub'));
-  const daSub = trava('git push', path.join(proj, 'sub'), 'Bash', { CLAUDE_PROJECT_DIR: proj });
-  caso('0.9.0 sem perguntar: vale o arquivo do projeto, não o de outra pasta em que a sessão entrou', pede(deOutro), deOutro.out);
-  caso('0.9.0 sem perguntar: vale também com a sessão numa subpasta do projeto', calado(daSub), daSub.out);
+
+  // De ponta a ponta, com remoto local: o controle prova que o comando publica de verdade; com a trava, nada chega ao remoto.
+  const bash = require(path.join(RAIZ, 'scripts', 'testar-travas-formas.js')).achaBash();
+  const nu = (p, nome) => { const r = `${p}.${nome}.git`; git(`git init -q --bare "${r}"`, tmp); git(`git remote add ${nome} "${r}"`, p); return r; };
+  const comRemotoOp = () => { const p = repo(); nu(p, 'origin'); git('git push -q -u origin HEAD:refs/heads/main', p); git('git config push.default upstream', p); fs.mkdirSync(path.join(p, 'sub')); return p; };
+  const noRemoto = (p, nome = 'origin') => { const t = git('git log --all -m -p --format=%H', `${p}.${nome}.git`); return t.includes(AWS) || /^\+\+\+ b\/\.env/m.test(t); };
+  const posix = (p) => p.split(path.sep).join('/');
+  const chave = (p) => { fs.writeFileSync(path.join(p, 'novo.js'), COM); };
+  const dotenv = (p) => { fs.writeFileSync(path.join(p, '.env'), 'X=1\n'); };
+  const feito = (quem) => (p) => { quem(p); git('git add -A -f', p); git('git commit -q -m s', p); };
+  const segundo = (p) => { feito(chave)(p); git('git push -q', p); nu(p, 'publico'); };
+  const solto = (p) => { const h = git('git rev-parse HEAD', p).trim(); feito(chave)(p); const s = git('git rev-parse HEAD', p).trim(); git('git reset -q --hard ' + h, p); return s; };
+  const guardado = (p) => { muda(p); git('git stash -q', p); };
+  const formasOp = [];
+  for (const [tipo, monta] of [['chave', chave], ['.env', dotenv]]) formasOp.push(
+    [`mensagem com $(...) (${tipo})`, 'git add -A && git commit -m "wip $(date)" && git push', monta],
+    [`teste antes (${tipo})`, 'node -e 0 && git add -A && git commit -m x && git push', monta],
+    [`|| true no fim (${tipo})`, 'git add -A && git commit -m x && git push || true', monta],
+    [`|| true no meio (${tipo})`, 'git add -A; git commit -m x || true; git push', monta]);
+  formasOp.push(
+    ['cd $D', 'D="<R>"; cd $D && git push', feito(chave), 'fora'],
+    ['subshell', '(cd "<R>" && git push)', feito(chave), 'fora'],
+    ['GIT_DIR=', 'GIT_DIR="<R>/.git" git push', feito(chave), 'fora'],
+    ['--git-dir=', 'git --git-dir="<R>/.git" push', feito(chave), 'fora'],
+    ['pasta fora da sessão, cd', 'cd "<R>" && git push', feito(chave), 'fora'],
+    ['pasta fora da sessão, -C', 'git -C "<R>" push', feito(chave), 'fora'],
+    ['prazo estourado', 'git push', feito(chave), '', { AGENTES_ULTIMATE_TRAVA_PRAZO_MS: '1' }],
+    ['tamanho estourado', 'git push', (p) => { fs.writeFileSync(path.join(p, 'aaa.js'), 'linha comum\n'.repeat(200)); feito(chave)(p); }, '', { AGENTES_ULTIMATE_TRAVA_TETO: '500' }],
+    ['commit solto pelo código', 'git push origin <S>:refs/heads/x', solto],
+    ['stash', 'git push origin refs/stash:refs/heads/x', guardado],
+    ['endereço no lugar do remoto', 'git push "<R>.publico.git" HEAD:refs/heads/main', segundo, '', {}, 'publico']);
+  for (const [nome, cmd0, monta, onde, extra, remoto] of formasOp) {
+    const p = comRemotoOp(); const S = monta(p);
+    const cmd = cmd0.replace(/<R>/g, posix(p)).replace(/<S>/g, S);
+    const cwd = onde === 'fora' ? fora : p;
+    const sem = trava(cmd, cwd, 'Bash', extra); const x = comOp(cmd, cwd, extra);
+    if (x.code !== 2 && bash) spawnSync(bash, ['-c', cmd], { cwd, windowsHide: true });
+    const chegou = noRemoto(p, remoto);
+    if (bash) spawnSync(bash, ['-c', cmd], { cwd, windowsHide: true });
+    caso(`0.9.0 A-2 sem perguntar: ${nome} é recusado, e o arquivo não chega ao remoto (sem a trava, chega)`, recusou(x) && !chegou && (!bash || noRemoto(p, remoto)) && sem.code === 0 && pede(sem), `code ${x.code} ${x.err} ${x.out} chegou=${chegou} controle=${noRemoto(p, remoto)} sem: ${sem.code} ${sem.out}`);
+  }
+  // Já está num remoto e vai para outro: sem a opção pergunta, com ela o segredo é lido e barra.
+  const pSeg = comRemotoOp(); segundo(pSeg);
+  const seg = comOp('git push publico HEAD:refs/heads/main', pSeg);
+  if (seg.code !== 2 && bash) spawnSync(bash, ['-c', 'git push publico HEAD:refs/heads/main'], { cwd: pSeg, windowsHide: true });
+  caso('0.9.0 A-2 sem perguntar: segredo que só está em outro remoto é lido e bloqueado', seg.code === 2 && /novo\.js:1/.test(seg.err) && !noRemoto(pSeg, 'publico'), `code ${seg.code} ${seg.out} ${seg.err}`);
+  git('git config push.default current', pSeg); git('git config remote.pushDefault publico', pSeg);
+  const segNu = comOp('git push', pSeg);
+  caso('0.9.0 A-2 sem perguntar: "git push" sem nome confere contra o remoto que o git vai usar', segNu.code === 2 && /novo\.js:1/.test(segNu.err), `code ${segNu.code} ${segNu.out} ${segNu.err}`);
+  // Leitura que falha (ramo ainda sem commit) não é leitura limpa: o push do outro ramo é recusado.
+  const pOrf = comRemotoOp(); feito(chave)(pOrf); const ramoOrf = git('git rev-parse --abbrev-ref HEAD', pOrf).trim(); git('git checkout -q --orphan vazio', pOrf);
+  const orf = comOp(`git push origin ${ramoOrf}`, pOrf);
+  caso('0.9.0 A-2 sem perguntar: leitura do git que falha é recusada, não vira limpa', recusou(orf), `code ${orf.code} ${orf.out} ${orf.err}`);
+  // Segredo que só entrou no commit de merge: o log comum não mostra o conteúdo dele.
+  const pMer = comRemotoOp(); git('git checkout -q -b lado', pMer); fs.writeFileSync(path.join(pMer, 'a.js'), 'lado\n'); git('git commit -qam l', pMer);
+  git('git checkout -q -', pMer); fs.writeFileSync(path.join(pMer, 'a.js'), 'aqui\n'); git('git commit -qam a', pMer);
+  try { git('git merge -q lado', pMer); } catch (e) { /* conflito esperado */ }
+  fs.writeFileSync(path.join(pMer, 'a.js'), 'aqui\nlado\n'); git('git commit -qam m', pMer);
+  const merLimpo = comOp('git push', pMer);
+  fs.writeFileSync(path.join(pMer, 'a.js'), 'aqui\nlado\n' + COM); git('git commit -qa --amend --no-edit', pMer);
+  const merSujo = comOp('git push', pMer);
+  caso('0.9.0 A-2 sem perguntar: merge limpo passa mudo, e o segredo posto na resolução do conflito bloqueia', mudo(merLimpo) && merSujo.code === 2 && /a\.js:3/.test(merSujo.err), `limpo: ${merLimpo.code} ${merLimpo.out} ${merLimpo.err} sujo: ${merSujo.code} ${merSujo.out} ${merSujo.err}`);
+  // Sessão numa subpasta: a raiz do projeto é da sessão, então é lida.
+  for (const cmd0 of ['cd .. && git push', 'git -C "<R>" push']) {
+    const p = comRemotoOp(); const sub = path.join(p, 'sub'); const cmd = cmd0.replace('<R>', posix(p)); const pr = { CLAUDE_PROJECT_DIR: p };
+    const limpo = comOp(cmd, sub, pr, p); feito(chave)(p); const sujo = comOp(cmd, sub, pr, p); const sem = trava(cmd, sub, 'Bash', pr);
+    caso(`0.9.0 A-2 sem perguntar: da subpasta, "${cmd0}" lê a raiz do projeto (limpo passa mudo, segredo bloqueia)`, mudo(limpo) && sujo.code === 2 && /novo\.js:1/.test(sujo.err) && pede(sem), `limpo: ${limpo.code} ${limpo.out} ${limpo.err} sujo: ${sujo.code} ${sujo.err}`);
+  }
+  // Commit sozinho em forma incerta segue com aviso, e o push seguinte lê o commit.
+  const pDois = comRemotoOp(); chave(pDois);
+  const c1 = comOp('git add -A && git commit -m "wip $(date)"', pDois);
+  if (bash) spawnSync(bash, ['-c', 'git add -A && git commit -m "wip $(date)"'], { cwd: pDois, windowsHide: true }); else feito(chave)(pDois);
+  const c2 = comOp('git push', pDois);
+  caso('0.9.0 A-2 sem perguntar: commit incerto sozinho segue com aviso, e o push seguinte barra o segredo', calado(c1) && /não dá para ler com certeza/.test((c1.json || {}).systemMessage || '') && c2.code === 2 && /novo\.js:1/.test(c2.err), `c1: ${c1.code} ${c1.out} c2: ${c2.code} ${c2.err}`);
+  const pM = media(repo()); git('git commit -q -m m', pM);
+  const pushM = comOp('git push', pM);
+  caso('0.9.0 A-2 sem perguntar: push com o que só parece segredo é recusado, nunca avisado', recusou(pushM) && /m\.js:1/.test(pushM.err), `code ${pushM.code} ${pushM.out} ${pushM.err}`);
+  const pub = comOp('npm publish', repo());
+  caso('0.9.0 A-2 sem perguntar: npm publish (nada foi lido) é recusado', recusou(pub), `code ${pub.code} ${pub.out}`);
+
+  // M-2: só a configuração do usuário liga, com o caminho real do projeto.
+  const casaE = { HOME: casaOp, USERPROFILE: casaOp };
+  const pTer = repo(); fs.mkdirSync(path.join(pTer, '.claude', 'base'), { recursive: true });
+  fs.writeFileSync(path.join(pTer, '.claude', 'base', 'travas-sem-perguntar'), '');
+  fs.writeFileSync(path.join(pTer, '.claude', 'base', 'config.json'), JSON.stringify({ travas_sem_perguntar: [real(pTer)] }));
+  fs.mkdirSync(path.join(pTer, '.claude', 'agentes-ultimate')); fs.writeFileSync(path.join(pTer, '.claude', 'agentes-ultimate', 'config.json'), JSON.stringify({ travas_sem_perguntar: [real(pTer)] }));
+  const outroP = repo(); const atalho = path.join(tmp, 'atalho-' + (++n)); try { fs.symlinkSync(pTer, atalho, 'junction'); } catch (e) { /* sem permissão */ }
+  for (const [nome, valor, extra] of [
+    ['arquivos dentro do repositório não ligam', []],
+    ['outro projeto na lista não liga', [real(outroP)]],
+    ['pasta-mãe na lista não liga', [path.dirname(real(pTer))]],
+    ['atalho para o projeto na lista não liga (só o caminho real)', [atalho]],
+    ['valor que não é lista não liga', '{"travas_sem_perguntar": true}'],
+    ['configuração quebrada não liga', '{"travas_sem_perguntar": ['],
+    ['vale o projeto da sessão, não a pasta visitada', [real(pTer)], { CLAUDE_PROJECT_DIR: outroP }],
+  ]) {
+    lista(valor); const x = trava('git push', pTer, 'Bash', { ...casaE, ...extra });
+    caso(`0.9.0 M-2 sem perguntar: ${nome}`, x.code === 0 && pede(x), `code ${x.code} ${x.out} ${x.err}`);
+  }
+  lista([real(pTer)]);
+  caso('0.9.0 M-2 sem perguntar: o caminho real na lista do usuário liga', mudo(trava('git push', pTer, 'Bash', casaE)), 'perguntou');
   // ---- b-4: a bateria roda com AGENTES_ULTIMATE_SEM_PASTA=1 no ambiente ----
   caso('0.8.0 b-4 bateria: tira AGENTES_ULTIMATE_SEM_PASTA do ambiente dos ganchos', !('AGENTES_ULTIMATE_SEM_PASTA' in process.env), 'variável herdada');
 };

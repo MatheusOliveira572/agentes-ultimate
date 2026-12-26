@@ -72,6 +72,22 @@ function acrescentadas(diff) {
   }
   return out;
 }
+// Linhas que só existem no commit de merge (resolução de conflito, acréscimo à mão): no diff combinado, "+" em todas as colunas.
+function soDoMerge(diff) {
+  const out = []; let arq = null; let n = 0; let resta = 0; let pais = 0;
+  for (const l of diff.split('\n')) {
+    if (resta > 0) {
+      const col = l.slice(0, pais);
+      if (col.includes('-')) continue;
+      if (arq && col === '+'.repeat(pais)) out.push({ arq, linha: n, texto: l.slice(pais) });
+      n++; resta--; continue;
+    }
+    if (l.startsWith('+++ ')) { const f = desaspar(l.slice(4).trim().replace(/\t.*$/, '')); arq = f === '/dev/null' ? null : f.replace(/^b\//, ''); continue; }
+    const h = l.match(/^(@@@+) .*? \+(\d+)(?:,(\d+))? @@@/);
+    if (h) { pais = h[1].length - 1; n = Number(h[2]); resta = h[3] === undefined ? 1 : Number(h[3]); }
+  }
+  return out;
+}
 const TETO_BYTES = Number(process.env.AGENTES_ULTIMATE_TRAVA_TETO) || 24 * 1024 * 1024;
 
 function achar(linhas, regras, fracos) {
@@ -117,18 +133,26 @@ const SEGURO = ['-c', 'core.quotepath=false', '-c', 'core.fsmonitor=false', '-c'
 const DIFF = ['-U0', '--no-color', '--no-ext-diff', '--no-textconv'];
 const lista = (t) => t.split('\0').map((s) => s.trim()).filter(Boolean);
 
+// O que já está no remoto não conta. O pedido que traz `remoto` (opção travas_sem_perguntar) desconta só o remoto do push: o
+// commit que está num remoto particular ainda não foi para o público. Sem nome, o que o git usaria no `git push`.
+function jaEsta(p, roda) {
+  if (!('remoto' in p)) return '--remotes';
+  const nome = p.remoto || roda(['for-each-ref', '--format=%(push:remotename)', roda(['rev-parse', '--symbolic-full-name', 'HEAD']).trim()]).trim();
+  return /^\w[\w-]*$/.test(nome) ? `--remotes=${nome}` : '--remotes';
+}
+
 function ler(p, r) {
   const roda = (args) => {
     try {
       return execFileSync('git', [...SEGURO, ...args], { windowsHide: true, cwd: p.cwd, encoding: 'utf8', maxBuffer: TETO_BYTES + 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
     } catch (e) {
       // Estouro de tamanho: leitura incompleta. Git que falha por outro motivo (fora de um repositório): o commit também falha.
-      if (e.code === 'ENOBUFS') r.incompleta = true;
+      if (e.code === 'ENOBUFS') r.incompleta = true; else r.falhou = true; // quem publica sem pergunta não aceita leitura que falhou
       return '';
     }
   };
   const nomesDe = (args) => lista(roda(args));
-  let diff = ''; let nomes = []; const novos = [];
+  let diff = ''; let nomes = []; const novos = []; let merges = '';
   if (p.tipo === 'preparado') {
     diff = roda(['diff', '--cached', ...DIFF]);
     nomes = nomesDe(['diff', '--cached', '--name-only', '-z']);
@@ -148,12 +172,18 @@ function ler(p, r) {
       if (!a.soRastreados) novos.push(...nomesDe(['ls-files', '--others', '--exclude-standard', '-z', '--', ...(a.caminhos.length ? a.caminhos : [':/'])]));
     }
   } else { // naoEnviados, intervalo: só objetos do git; nada da pasta de trabalho é tocado.
-    const alvo = p.tipo === 'intervalo' ? (p.de ? ['-n', '50', `${p.de}..${p.ate}`] : ['-n', '1', p.ate]) : ['HEAD', '--branches', '--tags', '--not', '--remotes'];
+    const alvo = p.tipo === 'intervalo' ? (p.de ? ['-n', '50', `${p.de}..${p.ate}`] : ['-n', '1', p.ate]) : ['HEAD', '--branches', '--tags', '--not', jaEsta(p, roda)];
     diff = roda(['log', '-p', '--no-show-signature', '--format=', ...DIFF, ...alvo]);
     nomes = nomesDe(['log', '--format=', '--name-only', '-z', ...alvo]);
+    // O log não mostra o conteúdo de merge. Quem publica sem pergunta lê também o que só entrou nele.
+    if ('remoto' in p) {
+      merges = roda(['log', '--merges', '--cc', '-p', '--no-show-signature', '--format=', ...DIFF, ...alvo]);
+      nomes.push(...nomesDe(['log', '--merges', '--cc', '--format=', '--name-only', '-z', ...alvo]));
+      if (merges.length > TETO_BYTES) r.incompleta = true;
+    }
   }
   if (diff.length > TETO_BYTES) { r.incompleta = true; diff = diff.slice(0, TETO_BYTES); }
-  const linhas = acrescentadas(diff);
+  const linhas = acrescentadas(diff).concat(soDoMerge(merges));
   let lidos = diff.length;
   for (const f of [...new Set(novos)]) {
     nomes.push(f);

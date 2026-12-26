@@ -109,6 +109,23 @@ function lerAdd(args, cwd) {
   }
   return r;
 }
+// O que o push envia e para onde, para quem não vai perguntar (opção travas_sem_perguntar): remoto pelo nome e só ramos ou tags,
+// que é o que o leitor confere. Endereço, commit solto, stash ou opção fora da lista: devolve o motivo.
+const PUSH_OK = new Set(['-u', '--set-upstream', '--all', '--branches', '--tags', '--follow-tags', '-f', '--force', '--force-with-lease', '--force-if-includes', '-n', '--dry-run', '-q', '--quiet', '-v', '--verbose', '--progress', '--porcelain', '--no-verify', '-d', '--delete', '--atomic']);
+function lerPush(args) {
+  const soltos = [];
+  for (const a of args) {
+    if (!a.startsWith('-')) soltos.push(a);
+    else if (!PUSH_OK.has(a.split('=')[0])) return { motivo: `git push ${a.split('=')[0]}` };
+  }
+  const [remoto, ...refs] = soltos;
+  if (remoto !== undefined && !/^\w[\w-]*$/.test(remoto)) return { motivo: 'remoto que não é um nome simples' };
+  for (const r of refs) {
+    const de = r.replace(/^\+/, '').split(':')[0];
+    if (!/^(?:[\w./-]*)$/.test(de) || /^[0-9a-f]{7,}$/i.test(de) || /(?:^|\/)stash$/.test(de) || /^refs\/(?!heads\/|tags\/)/.test(de)) return { motivo: `git push de ${de || 'nada'}` };
+  }
+  return { remoto };
+}
 function resolver(base, alvo) {
   let a = String(alvo);
   if (process.platform === 'win32') a = a.replace(/^\/([a-zA-Z])(?=\/|$)/, '$1:');
@@ -145,7 +162,8 @@ function naSessao(pasta, sessao) {
   return fs.existsSync(pasta);
 }
 
-function lerComando(cmd, sessao, ferramenta) {
+// raiz: pasta do projeto, quando ela também conta como da sessão (opção travas_sem_perguntar); sem ela, só a da sessão.
+function lerComando(cmd, sessao, ferramenta, raiz = sessao) {
   const incerto = (motivo) => ({ tipo: 'incerto', motivo });
   const t = tokens(normalizar(cmd), ferramenta === 'PowerShell');
   if (t.motivo) return incerto(t.motivo);
@@ -157,7 +175,7 @@ function lerComando(cmd, sessao, ferramenta) {
     else if (x.op) canos.push([[]]);
     else cano[cano.length - 1].push(x.w);
   }
-  let pasta = sessao; const adds = []; const commits = []; const pushes = []; let soLeitura = true; let foraDaSessao = false;
+  let pasta = sessao; const adds = []; const commits = []; const pushes = []; const envios = []; let soLeitura = true; let foraDaSessao = false;
   for (const cano of canos) {
     for (const seg of cano.slice(1)) if (!seg.length || !LEITURA.has(nomeProg(seg[0]))) return incerto(`saída passada para ${seg[0] || 'nada'}`);
     const seg = cano[0];
@@ -178,7 +196,7 @@ function lerComando(cmd, sessao, ferramenta) {
     if (GIT_LEITURA.has(sub)) continue;
     if (sub === 'stash' && args[0] === 'push') continue;
     soLeitura = false;
-    if (sub === 'push') { pushes.push(local); continue; }
+    if (sub === 'push') { pushes.push(local); envios.push(lerPush(args)); continue; }
     if (sub === 'add' || sub === 'stage') {
       const a = lerAdd(args, local);
       if (a.motivo) return incerto(a.motivo);
@@ -186,14 +204,14 @@ function lerComando(cmd, sessao, ferramenta) {
     } else if (sub === 'commit') {
       const c = lerCommit(args);
       if (c.motivo) return incerto(c.motivo);
-      if (!naSessao(local, sessao)) foraDaSessao = true;
+      if (!naSessao(local, sessao) && !naSessao(local, raiz)) foraDaSessao = true;
       if (adds.some((a) => a.cwd !== local)) return incerto('git add em outra pasta');
       commits.push({ tipo: 'commit', cwd: local, todos: c.todos, incluir: c.incluir, caminhos: c.caminhos, adds: adds.slice() });
     } else return incerto(`git ${sub}`);
   }
   if (foraDaSessao) return { ...incerto('commit em outra pasta'), pushes };
   if (soLeitura) return { tipo: 'inofensivo' };
-  return { tipo: 'simples', commits, pushes };
+  return { tipo: 'simples', commits, pushes, envios };
 }
 
 // Pastas citadas de forma literal: para o depois do comando e para a barreira do push. Só as de dentro da sessão;
@@ -205,4 +223,4 @@ function pastasCitadas(cmd, sessao, deFora = false) {
   }
   return [...out];
 }
-module.exports = { lerComando, pastasCitadas, naSessao };
+module.exports = { lerComando, pastasCitadas, naSessao, mesmoCaminho };
